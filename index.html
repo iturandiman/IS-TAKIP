@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İTÜ Randıman · İş Takip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --mud:#2b1f16;
+  --sand:#c9a77c;
+  --orange:#e8731c;
+  --orange-h:#c95f12;
+  --red:#d1281f;
+  --green:#22c55e;
+  --cream:#f1e8dc;
+  --glass:rgba(241,232,220,.08);
+  --glass-h:rgba(241,232,220,.14);
+  --line:rgba(241,232,220,.22);
+}
+*{box-sizing:border-box;min-width:0}
+body{
+  margin:0;min-height:100svh;color:var(--cream);
+  font:15px/1.5 Montserrat,"Segoe UI",Arial,sans-serif;
+  background:var(--mud);overflow-x:clip;
+}
+a{color:inherit}
+
+.bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.shade{
+  position:fixed;inset:0;z-index:0;
+  background:linear-gradient(180deg,rgba(43,31,22,.84),rgba(43,31,22,.92) 55%,rgba(43,31,22,.98));
+}
+
+main{
+  position:relative;z-index:1;
+  max-width:640px;margin:0 auto;
+  padding:28px 18px 42px;
+}
+
+.top-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  margin-bottom:20px;
+}
+.logo{width:115px;height:auto;display:block}
+.top-actions{display:flex;gap:8px;align-items:center}
+.btn-sm{
+  font:700 12.5px/1 Montserrat,Arial,sans-serif;text-decoration:none;
+  padding:8px 12px;border-radius:9px;cursor:pointer;
+  background:var(--glass);border:1px solid var(--line);color:var(--cream);
+}
+.btn-sm:hover{border-color:var(--sand);background:var(--glass-h)}
+
+.head{text-align:center;margin-bottom:22px}
+.title{
+  margin:0;font-family:Anton,Impact,sans-serif;
+  font-size:clamp(40px,10vw,54px);line-height:1;color:var(--orange);
+}
+.sub{margin:6px 0 0;font-size:14px;color:var(--sand);font-weight:600}
+
+.box{
+  padding:20px;border-radius:12px;
+  background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(4px);
+}
+.grp{display:grid;gap:8px;margin-bottom:14px}
+.grp label{font-size:12.5px;font-weight:700;color:var(--sand)}
+
+input,textarea,select{
+  width:100%;padding:11px 13px;border-radius:10px;
+  background:rgba(241,232,220,.08);border:1px solid var(--line);
+  color:var(--cream);font:600 14px/1.45 Montserrat,"Segoe UI",Arial,sans-serif;
+  outline:none;
+}
+input::placeholder,textarea::placeholder{color:rgba(241,232,220,.45);font-weight:500}
+input:focus,textarea:focus,select:focus{border-color:var(--orange);background:rgba(241,232,220,.13)}
+select option{background:var(--mud);color:var(--cream)}
+textarea{resize:vertical;min-height:70px}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:500px){.two{grid-template-columns:1fr}}
+
+.btn-main{
+  width:100%;min-height:48px;padding:12px 16px;
+  border-radius:10px;border:1px solid var(--orange);
+  background:var(--orange);color:#fff;
+  font:800 15px/1 Montserrat,Arial,sans-serif;cursor:pointer;
+  box-shadow:3px 3px 0 rgba(0,0,0,.35);
+}
+.btn-main:hover{background:var(--orange-h);border-color:var(--orange-h)}
+.btn-main:disabled{opacity:.6;cursor:not-allowed}
+
+.msg{
+  display:none;margin-top:12px;padding:11px 13px;border-radius:10px;
+  font-size:13px;font-weight:700;background:rgba(43,31,22,.95);
+  border:1px solid var(--line);border-left:4px solid var(--orange);
+}
+.msg.ok{display:block;border-left-color:var(--green);color:#bbf7d0}
+.msg.err{display:block;border-left-color:var(--red);color:#fecaca}
+
+/* Dashboard */
+.hidden{display:none!important}
+.session-bar{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
+  margin-bottom:16px;padding:11px 14px;border-radius:10px;
+  background:rgba(232,115,28,.16);border:1px solid rgba(232,115,28,.45);
+  font-size:13.5px;font-weight:700;
+}
+.role-tag{
+  font-size:11px;padding:3px 9px;border-radius:7px;
+  background:var(--orange);color:#fff;margin-left:6px;
+}
+
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;
+}
+@media (max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{
+  padding:11px 10px;border-radius:10px;text-align:center;
+  background:var(--glass);border:1px solid var(--line);
+}
+.stat b{display:block;font-family:Anton,Impact,sans-serif;font-size:26px;line-height:1.1;color:#fff}
+.stat span{font-size:11.5px;color:var(--sand);font-weight:700}
+.stat.stuck{border-color:rgba(209,40,31,.65);background:rgba(209,40,31,.14)}
+.stat.stuck b{color:#fca5a5}
+
+details.assign-box{
+  margin-bottom:18px;border-radius:12px;
+  border:1px solid var(--orange);background:rgba(232,115,28,.09);
+  padding:13px 16px;
+}
+details.assign-box summary{
+  cursor:pointer;font-weight:800;font-size:15px;color:#fff;
+  list-style:none;display:flex;justify-content:space-between;align-items:center;
+}
+details.assign-box summary::-webkit-details-marker{display:none}
+.assign-form{display:grid;gap:10px;margin-top:14px}
+
+.filters{
+  display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-bottom:14px;
+}
+@media (max-width:560px){.filters{grid-template-columns:1fr}}
+
+.task-list{display:grid;gap:11px}
+.task{
+  padding:14px 16px;border-radius:11px;
+  background:var(--glass);border:1px solid var(--line);
+  border-left:4px solid var(--sand);
+  backdrop-filter:blur(4px);
+}
+.task.s-Yapılıyor{border-left-color:var(--orange)}
+.task.s-Tıkandım{border-left-color:var(--red);background:rgba(209,40,31,.10)}
+.task.s-Bitti{border-left-color:var(--green);opacity:.78}
+
+.task-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+.task-title{font-size:15.5px;font-weight:800;color:#fff}
+.pills{display:flex;flex-wrap:wrap;gap:5px}
+.pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;background:rgba(201,167,124,.18);color:var(--cream)}
+.pill.dept{background:var(--orange);color:#fff}
+.pill.acil{background:var(--red);color:#fff}
+
+.task-desc{margin:0 0 8px;font-size:13.5px;color:rgba(241,232,220,.88);white-space:pre-line}
+.task-meta{
+  display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--sand);
+  margin-bottom:10px;
+}
+
+.task-ctrl{
+  display:grid;grid-template-columns:140px 1fr auto;gap:8px;
+  border-top:1px solid rgba(201,167,124,.2);padding-top:10px;
+}
+@media (max-width:540px){.task-ctrl{grid-template-columns:1fr}}
+.task-ctrl select,.task-ctrl input{padding:8px 10px;font-size:13px}
+.save-btn{
+  padding:8px 13px;border-radius:9px;border:1px solid var(--orange);
+  background:var(--orange);color:#fff;font:700 13px/1 Montserrat,Arial,sans-serif;
+  cursor:pointer;white-space:nowrap;
+}
+.save-btn:hover{background:var(--orange-h)}
+.save-btn:disabled{opacity:.5}
+
+.empty{
+  text-align:center;padding:28px 14px;font-size:14px;color:var(--sand);
+  background:var(--glass);border:1px solid var(--line);border-radius:10px;
+}
+footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
+</style>
+</head>
+<body>
+<video class="bg" id="vid" autoplay muted loop playsinline>
+  <source src="bg-calisma.mp4" type="video/mp4">
+</video>
+<div class="shade"></div>
+
+<main>
+  <div class="top-bar">
+    <img class="logo" src="logo-beyaz.svg" onerror="this.src='https://iturandiman.github.io/LINK-YONLENDIRICI/logo-beyaz.svg'" alt="İTÜ Randıman" width="115" height="66">
+    <div class="top-actions">
+      <a class="btn-sm" href="https://iturandiman.github.io/LINK-YONLENDIRICI/" target="_blank" rel="noopener">← Linkler</a>
+      <button id="logoutBtn" class="btn-sm hidden" type="button" onclick="logout()">Çıkış</button>
+    </div>
+  </div>
+
+  <div class="head">
+    <h1 class="title">İŞ TAKİP</h1>
+    <p class="sub">Departman şifrenle gir, görevlerini gör & güncelle.</p>
+  </div>
+
+  <!-- GİRİŞ EKRANI -->
+  <section id="loginView" class="box">
+    <form id="loginForm">
+      <div class="grp">
+        <label for="loginDept">Departman</label>
+        <select id="loginDept" required>
+          <option value="Şasi">Şasi</option>
+          <option value="Taşıt Dinamiği">Taşıt Dinamiği</option>
+          <option value="Güç Aktarım">Güç Aktarım</option>
+          <option value="Elektronik & Yazılım">Elektronik & Yazılım</option>
+          <option value="Organizasyon">Organizasyon</option>
+          <option value="YK">YK (Tüm Departmanlar)</option>
+        </select>
+      </div>
+      <div class="grp">
+        <label for="loginPass">Departman / Kaptan Şifresi</label>
+        <input id="loginPass" type="password" placeholder="Kaptanının verdiği şifre..." required>
+      </div>
+      <button id="loginBtn" class="btn-main" type="submit">Giriş Yap →</button>
+      <div id="loginMsg" class="msg"></div>
+    </form>
+  </section>
+
+  <!-- PANO EKRANI -->
+  <section id="appView" class="hidden">
+    <div class="session-bar">
+      <div>
+        <span id="sessionDept"></span>
+        <span id="sessionRole" class="role-tag"></span>
+      </div>
+      <button class="btn-sm" type="button" onclick="refreshTasks()">↻ Yenile</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="stTotal">0</b><span>Toplam</span></div>
+      <div class="stat"><b id="stDoing">0</b><span>Yapılıyor</span></div>
+      <div class="stat stuck"><b id="stStuck">0</b><span>Tıkandım</span></div>
+      <div class="stat"><b id="stDone">0</b><span>Bitti</span></div>
+    </div>
+
+    <!-- SADECE YK VE LİDERLER GÖREBİLİR -->
+    <details id="assignBox" class="assign-box hidden">
+      <summary>+ Yeni İş Ata <span>▾</span></summary>
+      <form id="createForm" class="assign-form">
+        <div id="deptSelectWrap" class="hidden">
+          <select id="cDept">
+            <option value="Şasi">Şasi</option>
+            <option value="Taşıt Dinamiği">Taşıt Dinamiği</option>
+            <option value="Güç Aktarım">Güç Aktarım</option>
+            <option value="Elektronik & Yazılım">Elektronik & Yazılım</option>
+            <option value="Organizasyon">Organizasyon</option>
+            <option value="YK">YK</option>
+          </select>
+        </div>
+        <input id="cBaslik" type="text" placeholder="Görev başlığı *" required>
+        <textarea id="cAciklama" placeholder="Kısa açıklama / detay (opsiyonel)"></textarea>
+        <div class="two">
+          <input id="cAtanan" type="text" placeholder="Atanan kişi *" required>
+          <input id="cAtayan" type="text" placeholder="Atayan (senin adın)">
+        </div>
+        <div class="two">
+          <input id="cSonTarih" type="text" placeholder="Son tarih (örn: 25.12.2026)">
+          <select id="cOncelik">
+            <option value="Acil">Öncelik: Acil</option>
+            <option value="Yüksek">Öncelik: Yüksek</option>
+            <option value="Orta" selected>Öncelik: Orta</option>
+            <option value="Düşük">Öncelik: Düşük</option>
+          </select>
+        </div>
+        <button id="createBtn" class="btn-main" type="submit">İşi Ata →</button>
+        <div id="createMsg" class="msg"></div>
+      </form>
+    </details>
+
+    <div class="filters">
+      <input id="fSearch" type="search" placeholder="Kişi veya görev ara..." oninput="renderTasks()">
+      <select id="fDurum" onchange="renderTasks()">
+        <option value="">Tüm Durumlar</option>
+        <option value="Yapılacak">Yapılacak</option>
+        <option value="Yapılıyor">Yapılıyor</option>
+        <option value="Tıkandım">Tıkandım</option>
+        <option value="Bitti">Bitti</option>
+      </select>
+      <select id="fDept" class="hidden" onchange="renderTasks()">
+        <option value="">Tüm Departmanlar</option>
+        <option value="Şasi">Şasi</option>
+        <option value="Taşıt Dinamiği">Taşıt Dinamiği</option>
+        <option value="Güç Aktarım">Güç Aktarım</option>
+        <option value="Elektronik & Yazılım">Elektronik & Yazılım</option>
+        <option value="Organizasyon">Organizasyon</option>
+        <option value="YK">YK</option>
+      </select>
+    </div>
+
+    <div id="taskList" class="task-list">
+      <div class="empty">Yükleniyor...</div>
+    </div>
+  </section>
+
+  <footer>İTÜ Randıman Proje Takımı</footer>
+</main>
+
+<script>
+{
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyYtcQznNqoSITpaEtl0lnzCA13dIvtn_o3JCAmXPhcy1jrc82PCvOKS1S1UPjzQTuAjA/exec';
+  const STORE_KEY = 'randiman_istakip_session_v1';
+
+  let session = null; // { dept, password, role }
+  let allTasks = [];
+
+  const v = document.getElementById('vid');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
+  else { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+
+  async function api(payload) {
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  function showApp(auth, items) {
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    document.getElementById('logoutBtn').classList.remove('hidden');
+    document.getElementById('sessionDept').textContent = auth.dept;
+    document.getElementById('sessionRole').textContent = auth.role;
+
+    const canAssign = auth.role === 'YK' || auth.role === 'Lider';
+    document.getElementById('assignBox').classList.toggle('hidden', !canAssign);
+    document.getElementById('deptSelectWrap').classList.toggle('hidden', auth.role !== 'YK');
+    document.getElementById('fDept').classList.toggle('hidden', auth.role !== 'YK');
+
+    allTasks = items || [];
+    renderTasks();
+  }
+
+  window.logout = function() {
+    session = null;
+    localStorage.removeItem(STORE_KEY);
+    document.getElementById('appView').classList.add('hidden');
+    document.getElementById('logoutBtn').classList.add('hidden');
+    document.getElementById('loginView').classList.remove('hidden');
+    document.getElementById('loginPass').value = '';
+  };
+
+  window.refreshTasks = async function() {
+    if (!session) return;
+    try {
+      const data = await api({ action: 'list', dept: session.dept, password: session.password });
+      if (data.ok) { allTasks = data.items || []; renderTasks(); }
+    } catch (_) {}
+  };
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('loginMsg');
+    const btn = document.getElementById('loginBtn');
+    msg.className = 'msg';
+    const dept = document.getElementById('loginDept').value;
+    const password = document.getElementById('loginPass').value;
+
+    btn.disabled = true; btn.textContent = 'Kontrol ediliyor...';
+    try {
+      const data = await api({ action: 'login', dept, password });
+      if (!data.ok) throw new Error(data.error || 'Giriş başarısız');
+      session = { dept: data.auth.dept, role: data.auth.role, password };
+      localStorage.setItem(STORE_KEY, JSON.stringify(session));
+      showApp(data.auth, data.items);
+    } catch (err) {
+      msg.textContent = err.message;
+      msg.classList.add('err');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Giriş Yap →';
+    }
+  });
+
+  document.getElementById('createForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('createMsg');
+    const btn = document.getElementById('createBtn');
+    msg.className = 'msg';
+    btn.disabled = true; btn.textContent = 'Atanıyor...';
+    try {
+      const data = await api({
+        action: 'create',
+        dept: session.dept,
+        password: session.password,
+        targetDept: session.role === 'YK' ? document.getElementById('cDept').value : session.dept,
+        baslik: document.getElementById('cBaslik').value,
+        aciklama: document.getElementById('cAciklama').value,
+        atanan: document.getElementById('cAtanan').value,
+        atayan: document.getElementById('cAtayan').value,
+        sonTarih: document.getElementById('cSonTarih').value,
+        oncelik: document.getElementById('cOncelik').value
+      });
+      if (!data.ok) throw new Error(data.error || 'Atama başarısız');
+      allTasks = data.items || [];
+      renderTasks();
+      e.target.reset();
+      msg.textContent = 'Görev atandı!';
+      msg.classList.add('ok');
+    } catch (err) {
+      msg.textContent = err.message;
+      msg.classList.add('err');
+    } finally {
+      btn.disabled = false; btn.textContent = 'İşi Ata →';
+    }
+  });
+
+  window.updateTask = async function(id, btn) {
+    const durum = document.getElementById('d-' + id).value;
+    const not = document.getElementById('n-' + id).value;
+    btn.disabled = true; btn.textContent = '...';
+    try {
+      const data = await api({
+        action: 'update',
+        dept: session.dept,
+        password: session.password,
+        id, durum, not
+      });
+      if (!data.ok) throw new Error(data.error || 'Hata');
+      allTasks = data.items || [];
+      renderTasks();
+    } catch (err) {
+      alert(err.message);
+      btn.disabled = false; btn.textContent = 'Kaydet';
+    }
+  };
+
+  window.renderTasks = function() {
+    document.getElementById('stTotal').textContent = allTasks.length;
+    document.getElementById('stDoing').textContent = allTasks.filter(x => x.durum === 'Yapılıyor').length;
+    document.getElementById('stStuck').textContent = allTasks.filter(x => x.durum === 'Tıkandım').length;
+    document.getElementById('stDone').textContent = allTasks.filter(x => x.durum === 'Bitti').length;
+
+    const q = document.getElementById('fSearch').value.toLowerCase();
+    const d = document.getElementById('fDurum').value;
+    const dp = document.getElementById('fDept').value;
+    const list = allTasks.filter(x =>
+      (!q || (x.baslik + ' ' + x.aciklama + ' ' + x.atanan + ' ' + x.not).toLowerCase().includes(q)) &&
+      (!d || x.durum === d) &&
+      (!dp || x.dept === dp)
+    );
+
+    const el = document.getElementById('taskList');
+    if (!list.length) {
+      el.innerHTML = '<div class="empty">Henüz bu filtrede görev yok.</div>';
+      return;
+    }
+    el.innerHTML = list.map(x => `
+      <article class="task s-${esc(x.durum)}">
+        <div class="task-top">
+          <div class="task-title">${esc(x.baslik)}</div>
+          <div class="pills">
+            <span class="pill dept">${esc(x.dept)}</span>
+            <span class="pill ${x.oncelik === 'Acil' ? 'acil' : ''}">${esc(x.oncelik)}</span>
+            <span class="pill">${esc(x.id)}</span>
+          </div>
+        </div>
+        ${x.aciklama ? `<p class="task-desc">${esc(x.aciklama)}</p>` : ''}
+        <div class="task-meta">
+          <span>👤 ${esc(x.atanan || 'Atanmadı')}</span>
+          ${x.sonTarih ? `<span>📅 Son: ${esc(fmtDate(x.sonTarih))}</span>` : ''}
+          ${x.guncelleme ? `<span>↻ ${esc(fmtDate(x.guncelleme))}</span>` : ''}
+        </div>
+        <div class="task-ctrl">
+          <select id="d-${esc(x.id)}">
+            ${['Yapılacak','Yapılıyor','Tıkandım','Bitti'].map(s => `<option value="${s}" ${x.durum === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+          <input id="n-${esc(x.id)}" type="text" value="${esc(x.not)}" placeholder="Kısa not (örn: malzeme bekleniyor)">
+          <button type="button" class="save-btn" onclick="updateTask('${esc(x.id)}', this)">Kaydet</button>
+        </div>
+      </article>
+    `).join('');
+  };
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function fmtDate(s) {
+    const str = String(s || '').trim();
+    const m = str.match(/^(\d{2}\.\d{2}\.\d{4})/);
+    if (m) return m[1];
+    const d = new Date(str);
+    if (!isNaN(d)) return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
+    return str;
+  }
+
+  // Kayıtlı oturum varsa otomatik giriş
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (saved && saved.dept && saved.password && !APPS_SCRIPT_URL.startsWith('BURAYA_')) {
+      session = saved;
+      api({ action: 'login', dept: saved.dept, password: saved.password }).then(data => {
+        if (data.ok) { session.role = data.auth.role; showApp(data.auth, data.items); }
+        else logout();
+      }).catch(() => {});
+    }
+  } catch (_) {}
+}
+</script>
+</body>
+</html>
