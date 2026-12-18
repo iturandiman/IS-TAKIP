@@ -566,8 +566,11 @@ footer a{color:var(--muted)}
   }
   function fillMemberList() {
     const target = session && session.role === 'YK' ? $('cDept').value : (session ? session.dept : '');
-    const names = members.filter(m => m.dept === target).map(m => m.ad);
-    $('uyeList').innerHTML = ['Herkes'].concat(names).map(n => `<option value="${esc(n)}"></option>`).join('');
+    const own = members.filter(m => m.dept === target);
+    const others = members.filter(m => m.dept !== target);
+    $('uyeList').innerHTML = `<option value="Herkes">Tüm ${esc(target)}</option>` +
+      own.map(m => `<option value="${esc(m.ad)}">${esc(m.dept)}</option>`).join('') +
+      others.map(m => `<option value="${esc(m.ad)}">${esc(m.dept)}</option>`).join('');
   }
   $('cDept').addEventListener('change', fillMemberList);
 

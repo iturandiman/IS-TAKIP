@@ -160,17 +160,23 @@ function getTasksFor(ss, auth) {
   return items;
 }
 
-/** "Deniz" → sadece Deniz; "Deniz, Ali" → ikisi; boş / "Herkes" → tüm departman. */
+/**
+ * Adına atanan kişi hangi departmanda olursa olsun (YK dahil) bildirimi alır.
+ * "Deniz Yılmaz" → o tam ad, her departmanda.
+ * "Deniz" → iş departmanındaki Deniz'ler + tam adı "deniz" olarak kayıtlı herkes.
+ * "Deniz, Ali" → ikisi. Boş / "Herkes" → işin departmanındaki herkes.
+ */
 function buildFilters(dept, atanan) {
   const deptF = { field: 'tag', key: 'dept', relation: '=', value: dept };
   const names = String(atanan || '').split(/[,;\/&+]| ve /i).map(normName).filter(n => n && n !== 'herkes');
   if (!names.length) return [deptF];
-  const f = [];
-  names.forEach((n, i) => {
-    if (i > 0) f.push({ operator: 'OR' });
-    // Tek kelime ("Deniz") → ilk ada bakar; tam ad ("Deniz Yılmaz") → tam ada bakar
-    f.push(deptF, { field: 'tag', key: n.indexOf(' ') === -1 ? 'ilk' : 'ad', relation: '=', value: n });
+  const groups = [];
+  names.forEach(n => {
+    groups.push([{ field: 'tag', key: 'ad', relation: '=', value: n }]);
+    if (n.indexOf(' ') === -1) groups.push([deptF, { field: 'tag', key: 'ilk', relation: '=', value: n }]);
   });
+  const f = [];
+  groups.forEach((g, i) => { if (i > 0) f.push({ operator: 'OR' }); g.forEach(x => f.push(x)); });
   return f;
 }
 
@@ -201,7 +207,7 @@ function getMembers(ss, auth) {
   const sh = ss.getSheetByName(MEMBERS_SHEET);
   if (!sh) return [];
   return sh.getDataRange().getValues().slice(1)
-    .filter(r => r[0] && r[1] && (auth.role === 'YK' || String(r[0]).trim() === auth.dept))
+    .filter(r => r[0] && r[1]) // tüm üyeler: başka departmandan / YK'dan kişiye de iş atanabilsin
     .map(r => ({ dept: String(r[0]).trim(), ad: cleanName(r[1]) }));
 }
 
