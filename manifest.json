@@ -1,0 +1,17 @@
+{
+  "name": "İTÜ Randıman İş Takip",
+  "short_name": "Randıman İş",
+  "description": "İTÜ Randıman departman iş takip ve görev bildirimleri",
+  "lang": "tr",
+  "start_url": "/IS-TAKIP/",
+  "scope": "/IS-TAKIP/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2b1f16",
+  "theme_color": "#2b1f16",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-256.png", "sizes": "256x256", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

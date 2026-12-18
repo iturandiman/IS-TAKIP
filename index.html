@@ -4,6 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>İTÜ Randıman · İş Takip</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2b1f16">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Randıman İş">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "dade39bb-a318-465b-936b-cbe48333d7ff",
+      safari_web_id: "web.onesignal.auto.2a0b8f88-f61f-4cbf-954f-aff96911a546",
+      serviceWorkerPath: "IS-TAKIP/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/IS-TAKIP/" }
+    });
+  });
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -187,6 +207,15 @@ details.assign-box summary::-webkit-details-marker{display:none}
   background:var(--glass);border:1px solid var(--line);border-radius:10px;
 }
 footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
+
+.push-box{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:16px;padding:12px 14px;border-radius:10px;
+  background:var(--glass);border:1px dashed var(--sand);font-size:13px;font-weight:600;
+}
+.push-box.on{border-style:solid;border-color:rgba(34,197,94,.55);background:rgba(34,197,94,.10)}
+.push-box .hint{flex-basis:100%;font-size:12px;color:var(--sand);font-weight:600}
+.task.flash{outline:2px solid var(--orange);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -237,6 +266,12 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
         <span id="sessionRole" class="role-tag"></span>
       </div>
       <button class="btn-sm" type="button" onclick="refreshTasks()">↻ Yenile</button>
+    </div>
+
+    <div id="pushBox" class="push-box">
+      <span id="pushText">🔔 Sana iş atandığında telefonuna bildirim gelsin.</span>
+      <button id="pushBtn" class="btn-sm" type="button" onclick="enablePush()">🔔 Bildirimleri Aç</button>
+      <span id="pushHint" class="hint hidden">iPhone'da: önce Safari'de <b>Paylaş → Ana Ekrana Ekle</b> de, Randıman ikonundan açıp bu butona bas.</span>
     </div>
 
     <div class="stats">
@@ -339,9 +374,69 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
 
     allTasks = items || [];
     renderTasks();
+    focusLinkedTask();
+    tagPush(auth.dept);
+    updatePushUI();
+  }
+
+  // ---------- PUSH BİLDİRİM (OneSignal) ----------
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  function withOS(fn) {
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async (OneSignal) => { try { await fn(OneSignal); } catch (e) { console.warn('OneSignal:', e); } });
+  }
+
+  function tagPush(dept) {
+    withOS(OneSignal => OneSignal.User.addTag('dept', dept));
+  }
+
+  function updatePushUI() {
+    withOS(async (OneSignal) => {
+      const on = OneSignal.Notifications.permission && OneSignal.User.PushSubscription.optedIn;
+      document.getElementById('pushBox').classList.toggle('on', !!on);
+      document.getElementById('pushBtn').classList.toggle('hidden', !!on);
+      document.getElementById('pushText').textContent = on
+        ? '✅ Bildirimler açık — ' + (session ? session.dept : '') + ' departmanına iş atanınca haber vereceğiz.'
+        : '🔔 Sana iş atandığında telefonuna bildirim gelsin.';
+    });
+  }
+  withOS(OneSignal => OneSignal.User.PushSubscription.addEventListener('change', updatePushUI));
+
+  window.enablePush = function() {
+    const hint = document.getElementById('pushHint');
+    if (isIOS && !isStandalone) { hint.classList.remove('hidden'); return; }
+    if (!('Notification' in window)) {
+      hint.textContent = 'Bu tarayıcı bildirim desteklemiyor. Android\'de Chrome, iPhone\'da Ana Ekrana eklenmiş uygulamayı kullan.';
+      hint.classList.remove('hidden');
+      return;
+    }
+    withOS(async (OneSignal) => {
+      await OneSignal.Notifications.requestPermission();
+      if (OneSignal.Notifications.permission) {
+        await OneSignal.User.PushSubscription.optIn();
+        if (session) await OneSignal.User.addTag('dept', session.dept);
+      } else {
+        hint.textContent = 'İzin verilmedi. Tarayıcı / telefon ayarlarından bu site için bildirimlere izin verip tekrar dene.';
+        hint.classList.remove('hidden');
+      }
+      updatePushUI();
+    });
+  };
+
+  function focusLinkedTask() {
+    const id = new URLSearchParams(location.search).get('gorev');
+    if (!id) return;
+    const el = document.getElementById('t-' + id);
+    if (!el) return;
+    el.classList.add('flash');
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => el.classList.remove('flash'), 4000);
   }
 
   window.logout = function() {
+    withOS(OneSignal => OneSignal.User.removeTag('dept'));
     session = null;
     localStorage.removeItem(STORE_KEY);
     document.getElementById('appView').classList.add('hidden');
@@ -455,7 +550,7 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
       return;
     }
     el.innerHTML = list.map(x => `
-      <article class="task s-${esc(x.durum)}">
+      <article id="t-${esc(x.id)}" class="task s-${esc(x.durum)}">
         <div class="task-top">
           <div class="task-title">${esc(x.baslik)}</div>
           <div class="pills">

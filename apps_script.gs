@@ -6,6 +6,12 @@
 const TASKS_SHEET = 'İşler';
 const AUTH_SHEET = 'Şifreler';
 
+// OneSignal push bildirimleri
+// GÜVENLİK: REST API anahtarı GitHub'a KONMAZ. Apps Script editöründeki kopyada bu satıra gerçek anahtar yazılır.
+const ONESIGNAL_APP_ID = 'dade39bb-a318-465b-936b-cbe48333d7ff';
+const ONESIGNAL_REST_KEY = 'BURAYA_ONESIGNAL_REST_API_KEY';
+const SITE_URL = 'https://iturandiman.github.io/IS-TAKIP/';
+
 function doGet() {
   return jsonResponse({ ok: true, message: 'İTÜ Randıman İş Takip API aktif.' });
 }
@@ -50,6 +56,16 @@ function doPost(e) {
         '',
         today
       ]);
+      sendPush(
+        targetDept,
+        '📌 Yeni iş: ' + (b.baslik || '').trim(),
+        [
+          (b.atanan ? '👤 ' + String(b.atanan).trim() : ''),
+          (b.sonTarih ? '📅 Son: ' + String(b.sonTarih).trim() : ''),
+          (b.oncelik && b.oncelik !== 'Orta' ? '⚡ ' + String(b.oncelik).trim() : '')
+        ].filter(String).join(' · ') || (targetDept + ' departmanına yeni görev atandı.'),
+        id
+      );
       return jsonResponse({
         ok: true,
         message: 'İş atandı!',
@@ -129,6 +145,36 @@ function getTasksFor(ss, auth) {
     });
   }
   return items;
+}
+
+/** Departman etiketi (tag: dept) eşleşen tüm abonelere push gönderir. Hata olursa iş atamayı bozmaz. */
+function sendPush(dept, title, message, taskId) {
+  if (!ONESIGNAL_REST_KEY || ONESIGNAL_REST_KEY.indexOf('BURAYA_') === 0) return;
+  try {
+    const res = UrlFetchApp.fetch('https://api.onesignal.com/notifications', {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { Authorization: 'Key ' + ONESIGNAL_REST_KEY },
+      muteHttpExceptions: true,
+      payload: JSON.stringify({
+        app_id: ONESIGNAL_APP_ID,
+        target_channel: 'push',
+        filters: [{ field: 'tag', key: 'dept', relation: '=', value: dept }],
+        headings: { en: title, tr: title },
+        contents: { en: message, tr: message },
+        url: SITE_URL + '?gorev=' + encodeURIComponent(taskId),
+        chrome_web_icon: SITE_URL + 'icon-192.png'
+      })
+    });
+    console.log('OneSignal', res.getResponseCode(), res.getContentText());
+  } catch (err) {
+    console.error('OneSignal hata: ' + err);
+  }
+}
+
+/** Editörden bir kez çalıştır: izin ister ve seçtiğin departmana test bildirimi yollar. */
+function testBildirim() {
+  sendPush('YK', '🔔 Test bildirimi', 'Randıman İş Takip bildirimleri çalışıyor!', 'TEST');
 }
 
 function jsonResponse(obj) {
