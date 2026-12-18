@@ -2,16 +2,16 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>İTÜ Randıman · İş Takip</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2b1f16">
+<meta name="theme-color" content="#14110e">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Randıman İş">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -24,221 +24,169 @@
     });
   });
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:dark;
-  --mud:#2b1f16;
-  --sand:#c9a77c;
+  --bg:#14110e;
+  --panel:#1d1915;
+  --panel2:#25201b;
+  --line:#352d26;
+  --text:#ece6de;
+  --muted:#9d9186;
   --orange:#e8731c;
-  --orange-h:#c95f12;
-  --red:#d1281f;
-  --green:#22c55e;
-  --cream:#f1e8dc;
-  --glass:rgba(241,232,220,.08);
-  --glass-h:rgba(241,232,220,.14);
-  --line:rgba(241,232,220,.22);
+  --orange-h:#cf6312;
+  --red:#e5484d;
+  --amber:#e0a43a;
+  --blue:#4c9be8;
+  --green:#3fb96f;
 }
 *{box-sizing:border-box;min-width:0}
-body{
-  margin:0;min-height:100svh;color:var(--cream);
-  font:15px/1.5 Montserrat,"Segoe UI",Arial,sans-serif;
-  background:var(--mud) url("bg-atolye.jpg") center/cover fixed;
-  overflow-x:clip;
-}
-a{color:inherit}
-
-.shade{
-  position:fixed;inset:0;z-index:0;
-  background:linear-gradient(180deg,rgba(43,31,22,.74),rgba(43,31,22,.85) 55%,rgba(43,31,22,.95));
-}
-
-main{
-  position:relative;z-index:1;
-  max-width:640px;margin:0 auto;
-  padding:28px 18px 42px;
-}
-
-.top-bar{
-  display:flex;justify-content:space-between;align-items:center;gap:10px;
-  margin-bottom:20px;
-}
-.logo{width:115px;height:auto;display:block}
-.top-actions{display:flex;gap:8px;align-items:center}
-.btn-sm{
-  font:700 12.5px/1 Montserrat,Arial,sans-serif;text-decoration:none;
-  padding:8px 12px;border-radius:9px;cursor:pointer;
-  background:var(--glass);border:1px solid var(--line);color:var(--cream);
-}
-.btn-sm:hover{border-color:var(--sand);background:var(--glass-h)}
-
-.head{text-align:center;margin-bottom:22px}
-.title{
-  margin:0;font-family:Anton,Impact,sans-serif;
-  font-size:clamp(40px,10vw,54px);line-height:1;color:var(--orange);
-}
-.sub{margin:6px 0 0;font-size:14px;color:var(--sand);font-weight:600}
-
-.box{
-  padding:20px;border-radius:12px;
-  background:var(--glass);border:1px solid var(--line);
-  backdrop-filter:blur(4px);
-}
-.grp{display:grid;gap:8px;margin-bottom:14px}
-.grp label{font-size:12.5px;font-weight:700;color:var(--sand)}
-
-input,textarea,select{
-  width:100%;padding:11px 13px;border-radius:10px;
-  background:rgba(241,232,220,.08);border:1px solid var(--line);
-  color:var(--cream);font:600 14px/1.45 Montserrat,"Segoe UI",Arial,sans-serif;
-  outline:none;
-}
-input::placeholder,textarea::placeholder{color:rgba(241,232,220,.45);font-weight:500}
-input:focus,textarea:focus,select:focus{border-color:var(--orange);background:rgba(241,232,220,.13)}
-select option{background:var(--mud);color:var(--cream)}
-textarea{resize:vertical;min-height:70px}
-
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media (max-width:500px){.two{grid-template-columns:1fr}}
-
-.btn-main{
-  width:100%;min-height:48px;padding:12px 16px;
-  border-radius:10px;border:1px solid var(--orange);
-  background:var(--orange);color:#fff;
-  font:800 15px/1 Montserrat,Arial,sans-serif;cursor:pointer;
-  box-shadow:3px 3px 0 rgba(0,0,0,.35);
-}
-.btn-main:hover{background:var(--orange-h);border-color:var(--orange-h)}
-.btn-main:disabled{opacity:.6;cursor:not-allowed}
-
-.msg{
-  display:none;margin-top:12px;padding:11px 13px;border-radius:10px;
-  font-size:13px;font-weight:700;background:rgba(43,31,22,.95);
-  border:1px solid var(--line);border-left:4px solid var(--orange);
-}
-.msg.ok{display:block;border-left-color:var(--green);color:#bbf7d0}
-.msg.err{display:block;border-left-color:var(--red);color:#fecaca}
-
-/* Dashboard */
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
 .hidden{display:none!important}
-.session-bar{
-  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;
-  margin-bottom:16px;padding:11px 14px;border-radius:10px;
-  background:rgba(232,115,28,.16);border:1px solid rgba(232,115,28,.45);
-  font-size:13.5px;font-weight:700;
-}
-.role-tag{
-  font-size:11px;padding:3px 9px;border-radius:7px;
-  background:var(--orange);color:#fff;margin-left:6px;
-}
 
-.stats{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;
+/* Üst çubuk */
+header{
+  position:sticky;top:0;z-index:5;
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));
+  background:var(--bg);border-bottom:1px solid var(--line);
 }
-@media (max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}}
-.stat{
-  padding:11px 10px;border-radius:10px;text-align:center;
-  background:var(--glass);border:1px solid var(--line);
-}
-.stat b{display:block;font-family:Anton,Impact,sans-serif;font-size:26px;line-height:1.1;color:#fff}
-.stat span{font-size:11.5px;color:var(--sand);font-weight:700}
-.stat.stuck{border-color:rgba(209,40,31,.65);background:rgba(209,40,31,.14)}
-.stat.stuck b{color:#fca5a5}
+header img{height:26px;width:auto;display:block}
+header h1{margin:0;font-size:16px;font-weight:700;letter-spacing:.2px}
+.who{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.who b{color:var(--text);font-weight:600}
+.role{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--orange);color:#fff}
 
-details.assign-box{
-  margin-bottom:18px;border-radius:12px;
-  border:1px solid var(--orange);background:rgba(232,115,28,.09);
-  padding:13px 16px;
-}
-details.assign-box summary{
-  cursor:pointer;font-weight:800;font-size:15px;color:#fff;
-  list-style:none;display:flex;justify-content:space-between;align-items:center;
-}
-details.assign-box summary::-webkit-details-marker{display:none}
-.assign-form{display:grid;gap:10px;margin-top:14px}
+main{max-width:760px;margin:0 auto;padding:12px 14px 40px}
 
-.filters{
-  display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-bottom:14px;
+.btn{
+  border:1px solid var(--line);background:var(--panel);border-radius:8px;
+  padding:7px 11px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;
 }
-@media (max-width:560px){.filters{grid-template-columns:1fr}}
+.btn:hover{background:var(--panel2)}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.primary:hover{background:var(--orange-h)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.on{background:rgba(232,115,28,.16);border-color:var(--orange);color:#ffb37a}
 
-.task-list{display:grid;gap:11px}
-.task{
-  padding:14px 16px;border-radius:11px;
-  background:var(--glass);border:1px solid var(--line);
-  border-left:4px solid var(--sand);
-  backdrop-filter:blur(4px);
+input,select,textarea{
+  width:100%;padding:9px 11px;border-radius:8px;
+  background:var(--panel);border:1px solid var(--line);outline:none;
 }
-.task.s-Yapılıyor{border-left-color:var(--orange)}
-.task.s-Tıkandım{border-left-color:var(--red);background:rgba(209,40,31,.10)}
-.task.s-Bitti{border-left-color:var(--green);opacity:.78}
+input:focus,select:focus,textarea:focus{border-color:var(--orange)}
+select option{background:var(--panel)}
+textarea{resize:vertical;min-height:60px}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:0 0 5px}
 
-.task-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
-.task-title{font-size:15.5px;font-weight:800;color:#fff}
-.pills{display:flex;flex-wrap:wrap;gap:5px}
-.pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;background:rgba(201,167,124,.18);color:var(--cream)}
-.pill.dept{background:var(--orange);color:#fff}
-.pill.acil{background:var(--red);color:#fff}
+.msg{margin-top:10px;padding:9px 11px;border-radius:8px;font-size:13px;display:none}
+.msg.ok{display:block;background:rgba(63,185,111,.12);color:#8ee0ad}
+.msg.err{display:block;background:rgba(229,72,77,.12);color:#ff9ea1}
 
-.task-desc{margin:0 0 8px;font-size:13.5px;color:rgba(241,232,220,.88);white-space:pre-line}
-.task-meta{
-  display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--sand);
-  margin-bottom:10px;
-}
+/* Giriş */
+.login{max-width:380px;margin:40px auto 0;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.login h2{margin:0 0 4px;font-size:18px}
+.login p{margin:0 0 16px;color:var(--muted);font-size:13px}
+.field{margin-bottom:12px}
 
-.task-ctrl{
-  display:grid;grid-template-columns:140px 1fr auto;gap:8px;
-  border-top:1px solid rgba(201,167,124,.2);padding-top:10px;
+/* Bildirim satırı */
+.push{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding:9px 11px;margin-bottom:12px;border-radius:9px;
+  border:1px dashed var(--line);background:var(--panel);font-size:13px;color:var(--muted);
 }
-@media (max-width:540px){.task-ctrl{grid-template-columns:1fr}}
-.task-ctrl select,.task-ctrl input{padding:8px 10px;font-size:13px}
-.save-btn{
-  padding:8px 13px;border-radius:9px;border:1px solid var(--orange);
-  background:var(--orange);color:#fff;font:700 13px/1 Montserrat,Arial,sans-serif;
-  cursor:pointer;white-space:nowrap;
-}
-.save-btn:hover{background:var(--orange-h)}
-.save-btn:disabled{opacity:.5}
+.push.on{border-style:solid;border-color:rgba(63,185,111,.4);color:#8ee0ad}
+.push input{flex:1 1 170px;width:auto;padding:7px 10px}
+.push .hint{flex-basis:100%;font-size:12px;color:var(--amber)}
 
-.empty{
-  text-align:center;padding:28px 14px;font-size:14px;color:var(--sand);
-  background:var(--glass);border:1px solid var(--line);border-radius:10px;
+/* Durum sekmeleri */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;border:1px solid var(--line);background:var(--panel);
+  padding:6px 11px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);
 }
-footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
+.tab b{margin-left:5px;font-weight:700;color:var(--text)}
+.tab.active{background:var(--text);border-color:var(--text);color:var(--bg)}
+.tab.active b{color:var(--bg)}
+.tab.t-Tıkandım b{color:var(--red)}
+.tab.t-gec b{color:var(--red)}
 
-.push-box{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
-  margin-bottom:16px;padding:12px 14px;border-radius:10px;
-  background:var(--glass);border:1px dashed var(--sand);font-size:13px;font-weight:600;
+.toolbar{display:flex;gap:8px;margin-bottom:12px}
+.toolbar input{flex:1}
+.toolbar select{width:auto}
+
+/* İş atama */
+details.assign{margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+details.assign summary{list-style:none;cursor:pointer;padding:10px 12px;font-weight:700;display:flex;justify-content:space-between}
+details.assign summary::-webkit-details-marker{display:none}
+details.assign[open] summary{border-bottom:1px solid var(--line)}
+.assign-form{display:grid;gap:9px;padding:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+
+/* İş listesi */
+.list{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.row{
+  display:grid;grid-template-columns:4px 1fr auto;gap:0 11px;
+  padding:10px 12px 10px 0;border-top:1px solid var(--line);
 }
-.push-box.on{border-style:solid;border-color:rgba(34,197,94,.55);background:rgba(34,197,94,.10)}
-.push-box .hint{flex-basis:100%;font-size:12px;color:var(--sand);font-weight:600}
-.task.flash{outline:2px solid var(--orange);outline-offset:2px}
+.row:first-child{border-top:0}
+.bar{border-radius:0 3px 3px 0;background:var(--muted)}
+.row.s-Yapılıyor .bar{background:var(--blue)}
+.row.s-Tıkandım .bar{background:var(--red)}
+.row.s-Bitti .bar{background:var(--green)}
+.row.s-Bitti .title{color:var(--muted);text-decoration:line-through}
+.row.late{background:rgba(229,72,77,.06)}
+.row.flash{background:rgba(232,115,28,.16)}
+
+.title{font-weight:650;font-size:14.5px;word-break:break-word}
+.desc{margin-top:2px;font-size:13px;color:var(--muted);white-space:pre-line;word-break:break-word}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:12px;color:var(--muted)}
+.meta .late{color:var(--red);font-weight:700}
+.pri{font-weight:700}
+.pri.Acil{color:var(--red)}
+.pri.Yüksek{color:var(--amber)}
+.dept{color:#ffb37a}
+.note-in{margin-top:7px;padding:6px 9px;font-size:12.5px;background:transparent;border-style:dashed}
+.note-in:focus{background:var(--panel2);border-style:solid}
+
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.st{
+  width:118px;padding:6px 8px;font-size:12.5px;font-weight:700;border-radius:7px;
+}
+.st.v-Yapılacak{color:var(--text)}
+.st.v-Yapılıyor{color:var(--blue);border-color:rgba(76,155,232,.5)}
+.st.v-Tıkandım{color:var(--red);border-color:rgba(229,72,77,.55)}
+.st.v-Bitti{color:var(--green);border-color:rgba(63,185,111,.5)}
+.id{font-size:11px;color:var(--muted)}
+.saving{opacity:.5;pointer-events:none}
+
+.empty{padding:26px 14px;text-align:center;color:var(--muted)}
+footer{margin-top:22px;text-align:center;font-size:12px;color:var(--muted)}
+footer a{color:var(--muted)}
 </style>
 </head>
 <body>
-<div class="shade"></div>
+
+<header>
+  <img src="logo-beyaz.svg" alt="İTÜ Randıman" onerror="this.style.display='none'">
+  <h1>İş Takip</h1>
+  <div id="who" class="who hidden">
+    <b id="sessionDept"></b><span id="sessionRole" class="role"></span>
+    <button class="btn" type="button" onclick="refreshTasks()" title="Yenile">↻</button>
+    <button class="btn" type="button" onclick="logout()">Çıkış</button>
+  </div>
+</header>
 
 <main>
-  <div class="top-bar">
-    <img class="logo" src="logo-beyaz.svg" onerror="this.src='https://iturandiman.github.io/LINK-YONLENDIRICI/logo-beyaz.svg'" alt="İTÜ Randıman" width="115" height="66">
-    <div class="top-actions">
-      <a class="btn-sm" href="https://iturandiman.github.io/LINK-YONLENDIRICI/" target="_blank" rel="noopener">← Linkler</a>
-      <button id="logoutBtn" class="btn-sm hidden" type="button" onclick="logout()">Çıkış</button>
-    </div>
-  </div>
-
-  <div class="head">
-    <h1 class="title">İŞ TAKİP</h1>
-    <p class="sub">Departman şifrenle gir, görevlerini gör & güncelle.</p>
-  </div>
-
-  <!-- GİRİŞ EKRANI -->
-  <section id="loginView" class="box">
+  <!-- GİRİŞ -->
+  <section id="loginView" class="login">
+    <h2>Giriş</h2>
+    <p>Departmanını seç, kaptanının verdiği şifreyle gir.</p>
     <form id="loginForm">
-      <div class="grp">
+      <div class="field">
         <label for="loginDept">Departman</label>
         <select id="loginDept" required>
           <option value="Şasi">Şasi</option>
@@ -249,44 +197,29 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
           <option value="YK">YK (Tüm Departmanlar)</option>
         </select>
       </div>
-      <div class="grp">
-        <label for="loginPass">Departman / Kaptan Şifresi</label>
-        <input id="loginPass" type="password" placeholder="Kaptanının verdiği şifre..." required>
+      <div class="field">
+        <label for="loginPass">Şifre</label>
+        <input id="loginPass" type="password" required>
       </div>
-      <button id="loginBtn" class="btn-main" type="submit">Giriş Yap →</button>
+      <button id="loginBtn" class="btn primary" style="width:100%;padding:10px" type="submit">Giriş Yap</button>
       <div id="loginMsg" class="msg"></div>
     </form>
   </section>
 
-  <!-- PANO EKRANI -->
+  <!-- PANO -->
   <section id="appView" class="hidden">
-    <div class="session-bar">
-      <div>
-        <span id="sessionDept"></span>
-        <span id="sessionRole" class="role-tag"></span>
-      </div>
-      <button class="btn-sm" type="button" onclick="refreshTasks()">↻ Yenile</button>
+    <div id="pushBox" class="push">
+      <span id="pushText">🔔 Adını yaz, sana iş atanınca telefonuna bildirim gelsin.</span>
+      <input id="pushName" type="text" placeholder="Adın (örn: Deniz Yılmaz)" autocomplete="name">
+      <button id="pushBtn" class="btn primary" type="button" onclick="enablePush()">Bildirimleri Aç</button>
+      <span id="pushHint" class="hint hidden"></span>
     </div>
 
-    <div id="pushBox" class="push-box">
-      <span id="pushText">🔔 Sana iş atandığında telefonuna bildirim gelsin.</span>
-      <input id="pushName" type="text" placeholder="Adın (örn: Deniz Yılmaz)" autocomplete="name" style="flex:1 1 180px">
-      <button id="pushBtn" class="btn-sm" type="button" onclick="enablePush()">🔔 Bildirimleri Aç</button>
-      <span id="pushHint" class="hint hidden">iPhone'da: önce Safari'de <b>Paylaş → Ana Ekrana Ekle</b> de, Randıman ikonundan açıp bu butona bas.</span>
-    </div>
-
-    <div class="stats">
-      <div class="stat"><b id="stTotal">0</b><span>Toplam</span></div>
-      <div class="stat"><b id="stDoing">0</b><span>Yapılıyor</span></div>
-      <div class="stat stuck"><b id="stStuck">0</b><span>Tıkandım</span></div>
-      <div class="stat"><b id="stDone">0</b><span>Bitti</span></div>
-    </div>
-
-    <!-- SADECE YK VE LİDERLER GÖREBİLİR -->
-    <details id="assignBox" class="assign-box hidden">
-      <summary>+ Yeni İş Ata <span>▾</span></summary>
+    <details id="assignBox" class="assign hidden">
+      <summary>+ Yeni iş ata <span>▾</span></summary>
       <form id="createForm" class="assign-form">
         <div id="deptSelectWrap" class="hidden">
+          <label for="cDept">Departman</label>
           <select id="cDept">
             <option value="Şasi">Şasi</option>
             <option value="Taşıt Dinamiği">Taşıt Dinamiği</option>
@@ -297,14 +230,14 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
           </select>
         </div>
         <input id="cBaslik" type="text" placeholder="Görev başlığı *" required>
-        <textarea id="cAciklama" placeholder="Kısa açıklama / detay (opsiyonel)"></textarea>
+        <textarea id="cAciklama" placeholder="Açıklama (opsiyonel)"></textarea>
         <div class="two">
-          <input id="cAtanan" type="text" list="uyeList" placeholder="Atanan kişi * (listeden seç)" required>
-          <datalist id="uyeList"></datalist>
+          <input id="cAtanan" type="text" list="uyeList" placeholder="Atanan kişi * (listeden seç)" required autocomplete="off">
           <input id="cAtayan" type="text" placeholder="Atayan (senin adın)">
         </div>
+        <datalist id="uyeList"></datalist>
         <div class="two">
-          <input id="cSonTarih" type="text" placeholder="Son tarih (örn: 25.12.2026)">
+          <input id="cSonTarih" type="date" title="Son tarih">
           <select id="cOncelik">
             <option value="Acil">Öncelik: Acil</option>
             <option value="Yüksek">Öncelik: Yüksek</option>
@@ -312,22 +245,18 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
             <option value="Düşük">Öncelik: Düşük</option>
           </select>
         </div>
-        <button id="createBtn" class="btn-main" type="submit">İşi Ata →</button>
+        <button id="createBtn" class="btn primary" type="submit">İşi Ata</button>
         <div id="createMsg" class="msg"></div>
       </form>
     </details>
 
-    <div class="filters">
-      <input id="fSearch" type="search" placeholder="Kişi veya görev ara..." oninput="renderTasks()">
-      <select id="fDurum" onchange="renderTasks()">
-        <option value="">Tüm Durumlar</option>
-        <option value="Yapılacak">Yapılacak</option>
-        <option value="Yapılıyor">Yapılıyor</option>
-        <option value="Tıkandım">Tıkandım</option>
-        <option value="Bitti">Bitti</option>
-      </select>
+    <div id="tabs" class="tabs"></div>
+
+    <div class="toolbar">
+      <input id="fSearch" type="search" placeholder="Ara: görev, kişi, not..." oninput="renderTasks()">
+      <button id="mineBtn" class="btn hidden" type="button" onclick="toggleMine()">Benim işlerim</button>
       <select id="fDept" class="hidden" onchange="renderTasks()">
-        <option value="">Tüm Departmanlar</option>
+        <option value="">Tüm departmanlar</option>
         <option value="Şasi">Şasi</option>
         <option value="Taşıt Dinamiği">Taşıt Dinamiği</option>
         <option value="Güç Aktarım">Güç Aktarım</option>
@@ -337,21 +266,27 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
       </select>
     </div>
 
-    <div id="taskList" class="task-list">
-      <div class="empty">Yükleniyor...</div>
-    </div>
+    <div id="taskList" class="list"><div class="empty">Yükleniyor...</div></div>
   </section>
 
-  <footer>İTÜ Randıman Proje Takımı</footer>
+  <footer>İTÜ Randıman · <a href="https://iturandiman.github.io/LINK-YONLENDIRICI/" target="_blank" rel="noopener">Linkler</a></footer>
 </main>
 
 <script>
 {
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyYtcQznNqoSITpaEtl0lnzCA13dIvtn_o3JCAmXPhcy1jrc82PCvOKS1S1UPjzQTuAjA/exec';
   const STORE_KEY = 'randiman_istakip_session_v1';
+  const NAME_KEY = 'randiman_istakip_ad_v1';
+  const STATUSES = ['Yapılacak', 'Yapılıyor', 'Tıkandım', 'Bitti'];
+  const PRI_RANK = { 'Acil': 0, 'Yüksek': 1, 'Orta': 2, 'Düşük': 3 };
 
   let session = null; // { dept, password, role }
   let allTasks = [];
+  let members = [];
+  let tab = 'aktif';
+  let mineOnly = false;
+
+  const $ = id => document.getElementById(id);
 
   async function api(payload) {
     const res = await fetch(APPS_SCRIPT_URL, {
@@ -362,17 +297,52 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
     return await res.json();
   }
 
+  // ---------- Yardımcılar ----------
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function normName(s) {
+    return String(s || '').replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  function savedName() { return localStorage.getItem(NAME_KEY) || ''; }
+  function parseDate(s) {
+    const str = String(s || '').trim();
+    if (!str) return null;
+    let m = str.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+    m = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+    const d = new Date(str);
+    return isNaN(d) ? null : new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function fmtDate(s) {
+    const d = parseDate(s);
+    if (!d) return String(s || '');
+    return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
+  }
+  function today() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function isLate(x) { const d = parseDate(x.sonTarih); return x.durum !== 'Bitti' && d && d < today(); }
+  function daysLeft(x) { const d = parseDate(x.sonTarih); return d ? Math.round((d - today()) / 864e5) : null; }
+  function isMine(x) {
+    const me = normName(savedName());
+    if (!me) return false;
+    const first = me.split(' ')[0];
+    return String(x.atanan || '').split(/[,;\/&+]| ve /i).map(normName).some(n => n === me || n === first || n === 'herkes');
+  }
+
+  // ---------- Ekran ----------
   function showApp(auth, items) {
-    document.getElementById('loginView').classList.add('hidden');
-    document.getElementById('appView').classList.remove('hidden');
-    document.getElementById('logoutBtn').classList.remove('hidden');
-    document.getElementById('sessionDept').textContent = auth.dept;
-    document.getElementById('sessionRole').textContent = auth.role;
+    $('loginView').classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    $('who').classList.remove('hidden');
+    $('sessionDept').textContent = auth.dept;
+    $('sessionRole').textContent = auth.role;
 
     const canAssign = auth.role === 'YK' || auth.role === 'Lider';
-    document.getElementById('assignBox').classList.toggle('hidden', !canAssign);
-    document.getElementById('deptSelectWrap').classList.toggle('hidden', auth.role !== 'YK');
-    document.getElementById('fDept').classList.toggle('hidden', auth.role !== 'YK');
+    $('assignBox').classList.toggle('hidden', !canAssign);
+    $('deptSelectWrap').classList.toggle('hidden', auth.role !== 'YK');
+    $('fDept').classList.toggle('hidden', auth.role !== 'YK');
+    $('mineBtn').classList.toggle('hidden', !savedName());
 
     allTasks = items || [];
     renderTasks();
@@ -382,110 +352,14 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
     updatePushUI();
   }
 
-  // ---------- PUSH BİLDİRİM (OneSignal) ----------
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-
-  function withOS(fn) {
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    OneSignalDeferred.push(async (OneSignal) => { try { await fn(OneSignal); } catch (e) { console.warn('OneSignal:', e); } });
-  }
-
-  const NAME_KEY = 'randiman_istakip_ad_v1';
-  // İsim eşleştirme: büyük/küçük harf, Türkçe İ/ı ve fazla boşluk farkını yok say
-  function normName(s) {
-    return String(s || '').replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase().replace(/\s+/g, ' ').trim();
-  }
-  function savedName() { return localStorage.getItem(NAME_KEY) || ''; }
-  document.getElementById('pushName').value = savedName();
-
-  function tagPush(dept) {
-    const ad = savedName();
-    withOS(OneSignal => OneSignal.User.addTags(ad ? { dept: dept, ad: normName(ad), ilk: normName(ad).split(' ')[0] } : { dept: dept }));
-  }
-
-  let members = [];
-  async function loadMembers() {
-    if (!session) return;
-    try {
-      const data = await api({ action: 'members', dept: session.dept, password: session.password });
-      if (data.ok) { members = data.uyeler || []; fillMemberList(); }
-    } catch (_) {}
-  }
-  function fillMemberList() {
-    const target = session && session.role === 'YK' ? document.getElementById('cDept').value : (session ? session.dept : '');
-    const names = members.filter(m => m.dept === target).map(m => m.ad);
-    document.getElementById('uyeList').innerHTML =
-      ['Herkes'].concat(names).map(n => `<option value="${esc(n)}"></option>`).join('');
-  }
-  document.getElementById('cDept').addEventListener('change', fillMemberList);
-
-  function updatePushUI() {
-    withOS(async (OneSignal) => {
-      const on = OneSignal.Notifications.permission && OneSignal.User.PushSubscription.optedIn;
-      document.getElementById('pushBox').classList.toggle('on', !!on);
-      document.getElementById('pushBtn').classList.toggle('hidden', !!on);
-      document.getElementById('pushName').classList.toggle('hidden', !!on && !!savedName());
-      document.getElementById('pushText').textContent = on && savedName()
-        ? '✅ Bildirimler açık — ' + savedName() + ' adına atanan işler sana gelecek.'
-        : '🔔 Adını yaz, sana iş atandığında telefonuna bildirim gelsin.';
-    });
-  }
-  withOS(OneSignal => OneSignal.User.PushSubscription.addEventListener('change', updatePushUI));
-
-  window.enablePush = function() {
-    const hint = document.getElementById('pushHint');
-    const ad = document.getElementById('pushName').value.replace(/\s+/g, ' ').trim();
-    if (ad.length < 2) {
-      hint.textContent = 'Önce adını yaz (kaptanın iş atarken seçeceği isim).';
-      hint.classList.remove('hidden');
-      document.getElementById('pushName').focus();
-      return;
-    }
-    localStorage.setItem(NAME_KEY, ad);
-    if (session) api({ action: 'register', dept: session.dept, password: session.password, ad: ad }).then(loadMembers).catch(() => {});
-    hint.classList.add('hidden');
-    if (isIOS && !isStandalone) {
-      hint.innerHTML = "iPhone'da: önce Safari'de <b>Paylaş → Ana Ekrana Ekle</b> de, Randıman ikonundan açıp bu butona bas.";
-      hint.classList.remove('hidden');
-      return;
-    }
-    if (!('Notification' in window)) {
-      hint.textContent = 'Bu tarayıcı bildirim desteklemiyor. Android\'de Chrome, iPhone\'da Ana Ekrana eklenmiş uygulamayı kullan.';
-      hint.classList.remove('hidden');
-      return;
-    }
-    withOS(async (OneSignal) => {
-      await OneSignal.Notifications.requestPermission();
-      if (OneSignal.Notifications.permission) {
-        await OneSignal.User.PushSubscription.optIn();
-        if (session) await OneSignal.User.addTags({ dept: session.dept, ad: normName(ad), ilk: normName(ad).split(' ')[0] });
-      } else {
-        hint.textContent = 'İzin verilmedi. Tarayıcı / telefon ayarlarından bu site için bildirimlere izin verip tekrar dene.';
-        hint.classList.remove('hidden');
-      }
-      updatePushUI();
-    });
-  };
-
-  function focusLinkedTask() {
-    const id = new URLSearchParams(location.search).get('gorev');
-    if (!id) return;
-    const el = document.getElementById('t-' + id);
-    if (!el) return;
-    el.classList.add('flash');
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(() => el.classList.remove('flash'), 4000);
-  }
-
   window.logout = function() {
-    withOS(OneSignal => OneSignal.User.removeTag('dept'));
+    withOS(OneSignal => OneSignal.User.removeTags(['dept', 'ad', 'ilk']));
     session = null;
     localStorage.removeItem(STORE_KEY);
-    document.getElementById('appView').classList.add('hidden');
-    document.getElementById('logoutBtn').classList.add('hidden');
-    document.getElementById('loginView').classList.remove('hidden');
-    document.getElementById('loginPass').value = '';
+    $('appView').classList.add('hidden');
+    $('who').classList.add('hidden');
+    $('loginView').classList.remove('hidden');
+    $('loginPass').value = '';
   };
 
   window.refreshTasks = async function() {
@@ -496,14 +370,144 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
     } catch (_) {}
   };
 
-  document.getElementById('loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const msg = document.getElementById('loginMsg');
-    const btn = document.getElementById('loginBtn');
-    msg.className = 'msg';
-    const dept = document.getElementById('loginDept').value;
-    const password = document.getElementById('loginPass').value;
+  window.toggleMine = function() {
+    mineOnly = !mineOnly;
+    $('mineBtn').classList.toggle('on', mineOnly);
+    renderTasks();
+  };
 
+  window.setTab = function(t) { tab = t; renderTasks(); };
+
+  function baseFiltered() {
+    const q = normName($('fSearch').value);
+    const dp = $('fDept').value;
+    return allTasks.filter(x =>
+      (!q || normName(x.baslik + ' ' + x.aciklama + ' ' + x.atanan + ' ' + x.not + ' ' + x.id).includes(q)) &&
+      (!dp || x.dept === dp) &&
+      (!mineOnly || isMine(x))
+    );
+  }
+
+  window.renderTasks = function() {
+    const base = baseFiltered();
+    const counts = {
+      aktif: base.filter(x => x.durum !== 'Bitti').length,
+      gec: base.filter(isLate).length,
+      tumu: base.length
+    };
+    STATUSES.forEach(s => counts[s] = base.filter(x => x.durum === s).length);
+
+    const tabDefs = [['aktif', 'Açık'], ['Yapılacak', 'Yapılacak'], ['Yapılıyor', 'Yapılıyor'], ['Tıkandım', 'Tıkandım'], ['gec', 'Geciken'], ['Bitti', 'Bitti'], ['tumu', 'Tümü']];
+    $('tabs').innerHTML = tabDefs
+      .filter(([k]) => k !== 'gec' || counts.gec > 0 || tab === 'gec')
+      .map(([k, l]) => `<button type="button" class="tab t-${k} ${tab === k ? 'active' : ''}" onclick="setTab('${k}')">${l}<b>${counts[k]}</b></button>`)
+      .join('');
+
+    let list = base.filter(x =>
+      tab === 'tumu' ? true :
+      tab === 'aktif' ? x.durum !== 'Bitti' :
+      tab === 'gec' ? isLate(x) :
+      x.durum === tab
+    );
+
+    list.sort((a, b) => {
+      const da = a.durum === 'Bitti', db = b.durum === 'Bitti';
+      if (da !== db) return da ? 1 : -1;
+      const la = isLate(a), lb = isLate(b);
+      if (la !== lb) return la ? -1 : 1;
+      const ta = a.durum === 'Tıkandım', tb = b.durum === 'Tıkandım';
+      if (ta !== tb) return ta ? -1 : 1;
+      const pa = PRI_RANK[a.oncelik] ?? 2, pb = PRI_RANK[b.oncelik] ?? 2;
+      if (pa !== pb) return pa - pb;
+      const xa = parseDate(a.sonTarih), xb = parseDate(b.sonTarih);
+      if (xa && xb) return xa - xb;
+      if (xa || xb) return xa ? -1 : 1;
+      return 0;
+    });
+
+    const el = $('taskList');
+    if (!list.length) {
+      el.innerHTML = `<div class="empty">${mineOnly ? 'Sana atanmış iş yok.' : 'Bu görünümde iş yok.'}</div>`;
+      return;
+    }
+    const showDept = session && session.role === 'YK';
+    el.innerHTML = list.map(x => {
+      const late = isLate(x);
+      const dl = daysLeft(x);
+      const dueTxt = x.sonTarih
+        ? (late ? `⚠ ${-dl} gün gecikti (${esc(fmtDate(x.sonTarih))})`
+          : x.durum !== 'Bitti' && dl === 0 ? `📅 Bugün`
+          : x.durum !== 'Bitti' && dl === 1 ? `📅 Yarın`
+          : `📅 ${esc(fmtDate(x.sonTarih))}`)
+        : '';
+      return `
+      <div id="t-${esc(x.id)}" class="row s-${esc(x.durum)} ${late ? 'late' : ''}">
+        <div class="bar"></div>
+        <div>
+          <div class="title">${esc(x.baslik)}</div>
+          ${x.aciklama ? `<div class="desc">${esc(x.aciklama)}</div>` : ''}
+          <div class="meta">
+            <span>👤 ${esc(x.atanan || 'Atanmadı')}</span>
+            ${dueTxt ? `<span class="${late ? 'late' : ''}">${dueTxt}</span>` : ''}
+            ${x.oncelik && x.oncelik !== 'Orta' ? `<span class="pri ${esc(x.oncelik)}">${esc(x.oncelik)}</span>` : ''}
+            ${showDept ? `<span class="dept">${esc(x.dept)}</span>` : ''}
+          </div>
+          <input class="note-in" type="text" value="${esc(x.not)}" placeholder="+ not ekle (Enter ile kaydet)"
+            data-id="${esc(x.id)}" data-old="${esc(x.not)}"
+            onkeydown="if(event.key==='Enter'){this.blur()}" onblur="saveNote(this)">
+        </div>
+        <div class="side">
+          <select class="st v-${esc(x.durum)}" onchange="setStatus('${esc(x.id)}', this)">
+            ${STATUSES.map(s => `<option value="${s}" ${x.durum === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+          <span class="id">${esc(x.id)}</span>
+        </div>
+      </div>`;
+    }).join('');
+  };
+
+  async function update(id, patch, rowEl) {
+    if (rowEl) rowEl.classList.add('saving');
+    try {
+      const data = await api(Object.assign({ action: 'update', dept: session.dept, password: session.password, id }, patch));
+      if (!data.ok) throw new Error(data.error || 'Kaydedilemedi');
+      allTasks = data.items || [];
+      renderTasks();
+    } catch (err) {
+      alert(err.message);
+      renderTasks();
+    }
+  }
+
+  window.setStatus = function(id, sel) {
+    const t = allTasks.find(x => x.id === id);
+    if (t) t.durum = sel.value; // anında göster
+    update(id, { durum: sel.value }, sel.closest('.row'));
+  };
+
+  window.saveNote = function(inp) {
+    if (inp.value.trim() === inp.dataset.old.trim()) return;
+    inp.dataset.old = inp.value;
+    update(inp.dataset.id, { not: inp.value }, inp.closest('.row'));
+  };
+
+  function focusLinkedTask() {
+    const id = new URLSearchParams(location.search).get('gorev');
+    if (!id) return;
+    let el = document.getElementById('t-' + id);
+    if (!el) { tab = 'tumu'; renderTasks(); el = document.getElementById('t-' + id); }
+    if (!el) return;
+    el.classList.add('flash');
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => el.classList.remove('flash'), 4000);
+  }
+
+  // ---------- Giriş ----------
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('loginMsg'), btn = $('loginBtn');
+    msg.className = 'msg';
+    const dept = $('loginDept').value, password = $('loginPass').value;
     btn.disabled = true; btn.textContent = 'Kontrol ediliyor...';
     try {
       const data = await api({ action: 'login', dept, password });
@@ -512,134 +516,123 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
       localStorage.setItem(STORE_KEY, JSON.stringify(session));
       showApp(data.auth, data.items);
     } catch (err) {
-      msg.textContent = err.message;
-      msg.classList.add('err');
+      msg.textContent = err.message; msg.classList.add('err');
     } finally {
-      btn.disabled = false; btn.textContent = 'Giriş Yap →';
+      btn.disabled = false; btn.textContent = 'Giriş Yap';
     }
   });
 
-  document.getElementById('createForm').addEventListener('submit', async (e) => {
+  // ---------- İş atama ----------
+  $('createForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const msg = document.getElementById('createMsg');
-    const btn = document.getElementById('createBtn');
+    const msg = $('createMsg'), btn = $('createBtn');
     msg.className = 'msg';
     btn.disabled = true; btn.textContent = 'Atanıyor...';
+    const raw = $('cSonTarih').value; // yyyy-mm-dd
+    const sonTarih = raw ? raw.split('-').reverse().join('.') : '';
     try {
       const data = await api({
         action: 'create',
         dept: session.dept,
         password: session.password,
-        targetDept: session.role === 'YK' ? document.getElementById('cDept').value : session.dept,
-        baslik: document.getElementById('cBaslik').value,
-        aciklama: document.getElementById('cAciklama').value,
-        atanan: document.getElementById('cAtanan').value,
-        atayan: document.getElementById('cAtayan').value,
-        sonTarih: document.getElementById('cSonTarih').value,
-        oncelik: document.getElementById('cOncelik').value
+        targetDept: session.role === 'YK' ? $('cDept').value : session.dept,
+        baslik: $('cBaslik').value,
+        aciklama: $('cAciklama').value,
+        atanan: $('cAtanan').value,
+        atayan: $('cAtayan').value,
+        sonTarih,
+        oncelik: $('cOncelik').value
       });
       if (!data.ok) throw new Error(data.error || 'Atama başarısız');
       allTasks = data.items || [];
       renderTasks();
+      const atayan = $('cAtayan').value;
       e.target.reset();
-      msg.textContent = 'Görev atandı!';
-      msg.classList.add('ok');
+      $('cAtayan').value = atayan;
+      msg.textContent = 'İş atandı, bildirim gönderildi.'; msg.classList.add('ok');
     } catch (err) {
-      msg.textContent = err.message;
-      msg.classList.add('err');
+      msg.textContent = err.message; msg.classList.add('err');
     } finally {
-      btn.disabled = false; btn.textContent = 'İşi Ata →';
+      btn.disabled = false; btn.textContent = 'İşi Ata';
     }
   });
 
-  window.updateTask = async function(id, btn) {
-    const durum = document.getElementById('d-' + id).value;
-    const not = document.getElementById('n-' + id).value;
-    btn.disabled = true; btn.textContent = '...';
+  async function loadMembers() {
+    if (!session) return;
     try {
-      const data = await api({
-        action: 'update',
-        dept: session.dept,
-        password: session.password,
-        id, durum, not
-      });
-      if (!data.ok) throw new Error(data.error || 'Hata');
-      allTasks = data.items || [];
-      renderTasks();
-    } catch (err) {
-      alert(err.message);
-      btn.disabled = false; btn.textContent = 'Kaydet';
-    }
+      const data = await api({ action: 'members', dept: session.dept, password: session.password });
+      if (data.ok) { members = data.uyeler || []; fillMemberList(); }
+    } catch (_) {}
+  }
+  function fillMemberList() {
+    const target = session && session.role === 'YK' ? $('cDept').value : (session ? session.dept : '');
+    const names = members.filter(m => m.dept === target).map(m => m.ad);
+    $('uyeList').innerHTML = ['Herkes'].concat(names).map(n => `<option value="${esc(n)}"></option>`).join('');
+  }
+  $('cDept').addEventListener('change', fillMemberList);
+
+  // ---------- Push bildirim (OneSignal) ----------
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  function withOS(fn) {
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async (OneSignal) => { try { await fn(OneSignal); } catch (e) { console.warn('OneSignal:', e); } });
+  }
+  function pushTags(dept) {
+    const ad = savedName();
+    return ad ? { dept, ad: normName(ad), ilk: normName(ad).split(' ')[0] } : { dept };
+  }
+  function tagPush(dept) { withOS(OneSignal => OneSignal.User.addTags(pushTags(dept))); }
+
+  $('pushName').value = savedName();
+
+  function updatePushUI() {
+    withOS(async (OneSignal) => {
+      const on = OneSignal.Notifications.permission && OneSignal.User.PushSubscription.optedIn && !!savedName();
+      $('pushBox').classList.toggle('on', on);
+      $('pushBtn').classList.toggle('hidden', on);
+      $('pushName').classList.toggle('hidden', on);
+      $('pushText').textContent = on
+        ? `✅ Bildirimler açık · ${savedName()}`
+        : '🔔 Adını yaz, sana iş atanınca telefonuna bildirim gelsin.';
+    });
+  }
+  withOS(OneSignal => OneSignal.User.PushSubscription.addEventListener('change', updatePushUI));
+
+  window.enablePush = function() {
+    const hint = $('pushHint');
+    const show = (html) => { hint.innerHTML = html; hint.classList.remove('hidden'); };
+    hint.classList.add('hidden');
+    const ad = $('pushName').value.replace(/\s+/g, ' ').trim();
+    if (ad.length < 2) { show('Önce adını yaz — kaptan iş atarken bu ismi seçecek.'); $('pushName').focus(); return; }
+    localStorage.setItem(NAME_KEY, ad);
+    $('mineBtn').classList.remove('hidden');
+    if (session) api({ action: 'register', dept: session.dept, password: session.password, ad }).then(loadMembers).catch(() => {});
+    if (isIOS && !isStandalone) { show("iPhone'da: Safari'de <b>Paylaş → Ana Ekrana Ekle</b> de, Randıman ikonundan açıp tekrar bas."); return; }
+    if (!('Notification' in window)) { show("Bu tarayıcı bildirim desteklemiyor. Android'de Chrome'u kullan."); return; }
+    withOS(async (OneSignal) => {
+      await OneSignal.Notifications.requestPermission();
+      if (OneSignal.Notifications.permission) {
+        await OneSignal.User.PushSubscription.optIn();
+        if (session) await OneSignal.User.addTags(pushTags(session.dept));
+      } else {
+        show('İzin verilmedi. Telefon / tarayıcı ayarlarından bu siteye bildirim izni verip tekrar dene.');
+      }
+      updatePushUI();
+    });
   };
 
-  window.renderTasks = function() {
-    document.getElementById('stTotal').textContent = allTasks.length;
-    document.getElementById('stDoing').textContent = allTasks.filter(x => x.durum === 'Yapılıyor').length;
-    document.getElementById('stStuck').textContent = allTasks.filter(x => x.durum === 'Tıkandım').length;
-    document.getElementById('stDone').textContent = allTasks.filter(x => x.durum === 'Bitti').length;
-
-    const q = document.getElementById('fSearch').value.toLowerCase();
-    const d = document.getElementById('fDurum').value;
-    const dp = document.getElementById('fDept').value;
-    const list = allTasks.filter(x =>
-      (!q || (x.baslik + ' ' + x.aciklama + ' ' + x.atanan + ' ' + x.not).toLowerCase().includes(q)) &&
-      (!d || x.durum === d) &&
-      (!dp || x.dept === dp)
-    );
-
-    const el = document.getElementById('taskList');
-    if (!list.length) {
-      el.innerHTML = '<div class="empty">Henüz bu filtrede görev yok.</div>';
-      return;
-    }
-    el.innerHTML = list.map(x => `
-      <article id="t-${esc(x.id)}" class="task s-${esc(x.durum)}">
-        <div class="task-top">
-          <div class="task-title">${esc(x.baslik)}</div>
-          <div class="pills">
-            <span class="pill dept">${esc(x.dept)}</span>
-            <span class="pill ${x.oncelik === 'Acil' ? 'acil' : ''}">${esc(x.oncelik)}</span>
-            <span class="pill">${esc(x.id)}</span>
-          </div>
-        </div>
-        ${x.aciklama ? `<p class="task-desc">${esc(x.aciklama)}</p>` : ''}
-        <div class="task-meta">
-          <span>👤 ${esc(x.atanan || 'Atanmadı')}</span>
-          ${x.sonTarih ? `<span>📅 Son: ${esc(fmtDate(x.sonTarih))}</span>` : ''}
-          ${x.guncelleme ? `<span>↻ ${esc(fmtDate(x.guncelleme))}</span>` : ''}
-        </div>
-        <div class="task-ctrl">
-          <select id="d-${esc(x.id)}">
-            ${['Yapılacak','Yapılıyor','Tıkandım','Bitti'].map(s => `<option value="${s}" ${x.durum === s ? 'selected' : ''}>${s}</option>`).join('')}
-          </select>
-          <input id="n-${esc(x.id)}" type="text" value="${esc(x.not)}" placeholder="Kısa not (örn: malzeme bekleniyor)">
-          <button type="button" class="save-btn" onclick="updateTask('${esc(x.id)}', this)">Kaydet</button>
-        </div>
-      </article>
-    `).join('');
-  };
-
-  function esc(s) {
-    return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  }
-  function fmtDate(s) {
-    const str = String(s || '').trim();
-    const m = str.match(/^(\d{2}\.\d{2}\.\d{4})/);
-    if (m) return m[1];
-    const d = new Date(str);
-    if (!isNaN(d)) return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
-    return str;
-  }
-
-  // Kayıtlı oturum varsa otomatik giriş
+  // ---------- Kayıtlı oturumla otomatik giriş ----------
   try {
     const saved = JSON.parse(localStorage.getItem(STORE_KEY));
-    if (saved && saved.dept && saved.password && !APPS_SCRIPT_URL.startsWith('BURAYA_')) {
+    if (saved && saved.dept && saved.password) {
       session = saved;
+      $('loginView').classList.add('hidden');
       api({ action: 'login', dept: saved.dept, password: saved.password }).then(data => {
         if (data.ok) { session.role = data.auth.role; showApp(data.auth, data.items); }
         else logout();
-      }).catch(() => {});
+      }).catch(() => { $('loginView').classList.remove('hidden'); });
     }
   } catch (_) {}
 }
