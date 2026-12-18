@@ -25,11 +25,11 @@
 body{
   margin:0;min-height:100svh;color:var(--cream);
   font:15px/1.5 Montserrat,"Segoe UI",Arial,sans-serif;
-  background:var(--mud);overflow-x:clip;
+  background:var(--mud) url("https://iturandiman.github.io/LINK-YONLENDIRICI/baja-montaj2.jpg") center/cover fixed;
+  overflow-x:clip;
 }
 a{color:inherit}
 
-.bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .shade{
   position:fixed;inset:0;z-index:0;
   background:linear-gradient(180deg,rgba(43,31,22,.84),rgba(43,31,22,.92) 55%,rgba(43,31,22,.98));
@@ -190,9 +190,6 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
 </style>
 </head>
 <body>
-<video class="bg" id="vid" autoplay muted loop playsinline>
-  <source src="bg-calisma.mp4" type="video/mp4">
-</video>
 <div class="shade"></div>
 
 <main>
@@ -318,10 +315,6 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
 
   let session = null; // { dept, password, role }
   let allTasks = [];
-
-  const v = document.getElementById('vid');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
-  else { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
 
   async function api(payload) {
     const res = await fetch(APPS_SCRIPT_URL, {
