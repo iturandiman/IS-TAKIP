@@ -270,6 +270,7 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
 
     <div id="pushBox" class="push-box">
       <span id="pushText">🔔 Sana iş atandığında telefonuna bildirim gelsin.</span>
+      <input id="pushName" type="text" placeholder="Adın (örn: Deniz Yılmaz)" autocomplete="name" style="flex:1 1 180px">
       <button id="pushBtn" class="btn-sm" type="button" onclick="enablePush()">🔔 Bildirimleri Aç</button>
       <span id="pushHint" class="hint hidden">iPhone'da: önce Safari'de <b>Paylaş → Ana Ekrana Ekle</b> de, Randıman ikonundan açıp bu butona bas.</span>
     </div>
@@ -298,7 +299,8 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
         <input id="cBaslik" type="text" placeholder="Görev başlığı *" required>
         <textarea id="cAciklama" placeholder="Kısa açıklama / detay (opsiyonel)"></textarea>
         <div class="two">
-          <input id="cAtanan" type="text" placeholder="Atanan kişi *" required>
+          <input id="cAtanan" type="text" list="uyeList" placeholder="Atanan kişi * (listeden seç)" required>
+          <datalist id="uyeList"></datalist>
           <input id="cAtayan" type="text" placeholder="Atayan (senin adın)">
         </div>
         <div class="two">
@@ -376,6 +378,7 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
     renderTasks();
     focusLinkedTask();
     tagPush(auth.dept);
+    loadMembers();
     updatePushUI();
   }
 
@@ -388,25 +391,65 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
     OneSignalDeferred.push(async (OneSignal) => { try { await fn(OneSignal); } catch (e) { console.warn('OneSignal:', e); } });
   }
 
-  function tagPush(dept) {
-    withOS(OneSignal => OneSignal.User.addTag('dept', dept));
+  const NAME_KEY = 'randiman_istakip_ad_v1';
+  // İsim eşleştirme: büyük/küçük harf, Türkçe İ/ı ve fazla boşluk farkını yok say
+  function normName(s) {
+    return String(s || '').replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase().replace(/\s+/g, ' ').trim();
   }
+  function savedName() { return localStorage.getItem(NAME_KEY) || ''; }
+  document.getElementById('pushName').value = savedName();
+
+  function tagPush(dept) {
+    const ad = savedName();
+    withOS(OneSignal => OneSignal.User.addTags(ad ? { dept: dept, ad: normName(ad), ilk: normName(ad).split(' ')[0] } : { dept: dept }));
+  }
+
+  let members = [];
+  async function loadMembers() {
+    if (!session) return;
+    try {
+      const data = await api({ action: 'members', dept: session.dept, password: session.password });
+      if (data.ok) { members = data.uyeler || []; fillMemberList(); }
+    } catch (_) {}
+  }
+  function fillMemberList() {
+    const target = session && session.role === 'YK' ? document.getElementById('cDept').value : (session ? session.dept : '');
+    const names = members.filter(m => m.dept === target).map(m => m.ad);
+    document.getElementById('uyeList').innerHTML =
+      ['Herkes'].concat(names).map(n => `<option value="${esc(n)}"></option>`).join('');
+  }
+  document.getElementById('cDept').addEventListener('change', fillMemberList);
 
   function updatePushUI() {
     withOS(async (OneSignal) => {
       const on = OneSignal.Notifications.permission && OneSignal.User.PushSubscription.optedIn;
       document.getElementById('pushBox').classList.toggle('on', !!on);
       document.getElementById('pushBtn').classList.toggle('hidden', !!on);
-      document.getElementById('pushText').textContent = on
-        ? '✅ Bildirimler açık — ' + (session ? session.dept : '') + ' departmanına iş atanınca haber vereceğiz.'
-        : '🔔 Sana iş atandığında telefonuna bildirim gelsin.';
+      document.getElementById('pushName').classList.toggle('hidden', !!on && !!savedName());
+      document.getElementById('pushText').textContent = on && savedName()
+        ? '✅ Bildirimler açık — ' + savedName() + ' adına atanan işler sana gelecek.'
+        : '🔔 Adını yaz, sana iş atandığında telefonuna bildirim gelsin.';
     });
   }
   withOS(OneSignal => OneSignal.User.PushSubscription.addEventListener('change', updatePushUI));
 
   window.enablePush = function() {
     const hint = document.getElementById('pushHint');
-    if (isIOS && !isStandalone) { hint.classList.remove('hidden'); return; }
+    const ad = document.getElementById('pushName').value.replace(/\s+/g, ' ').trim();
+    if (ad.length < 2) {
+      hint.textContent = 'Önce adını yaz (kaptanın iş atarken seçeceği isim).';
+      hint.classList.remove('hidden');
+      document.getElementById('pushName').focus();
+      return;
+    }
+    localStorage.setItem(NAME_KEY, ad);
+    if (session) api({ action: 'register', dept: session.dept, password: session.password, ad: ad }).then(loadMembers).catch(() => {});
+    hint.classList.add('hidden');
+    if (isIOS && !isStandalone) {
+      hint.innerHTML = "iPhone'da: önce Safari'de <b>Paylaş → Ana Ekrana Ekle</b> de, Randıman ikonundan açıp bu butona bas.";
+      hint.classList.remove('hidden');
+      return;
+    }
     if (!('Notification' in window)) {
       hint.textContent = 'Bu tarayıcı bildirim desteklemiyor. Android\'de Chrome, iPhone\'da Ana Ekrana eklenmiş uygulamayı kullan.';
       hint.classList.remove('hidden');
@@ -416,7 +459,7 @@ footer{margin-top:28px;text-align:center;font-size:12.5px;opacity:.7}
       await OneSignal.Notifications.requestPermission();
       if (OneSignal.Notifications.permission) {
         await OneSignal.User.PushSubscription.optIn();
-        if (session) await OneSignal.User.addTag('dept', session.dept);
+        if (session) await OneSignal.User.addTags({ dept: session.dept, ad: normName(ad), ilk: normName(ad).split(' ')[0] });
       } else {
         hint.textContent = 'İzin verilmedi. Tarayıcı / telefon ayarlarından bu site için bildirimlere izin verip tekrar dene.';
         hint.classList.remove('hidden');

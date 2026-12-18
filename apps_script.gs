@@ -5,6 +5,7 @@
 
 const TASKS_SHEET = 'İşler';
 const AUTH_SHEET = 'Şifreler';
+const MEMBERS_SHEET = 'Üyeler';
 
 // OneSignal push bildirimleri
 // GÜVENLİK: REST API anahtarı GitHub'a KONMAZ. Apps Script editöründeki kopyada bu satıra gerçek anahtar yazılır.
@@ -34,6 +35,17 @@ function doPost(e) {
       });
     }
 
+    if (action === 'register') {
+      const ad = cleanName(b.ad);
+      if (ad.length < 2) return jsonResponse({ ok: false, error: 'İsim geçersiz.' });
+      registerMember(ss, auth.dept, ad);
+      return jsonResponse({ ok: true, uyeler: getMembers(ss, auth) });
+    }
+
+    if (action === 'members') {
+      return jsonResponse({ ok: true, uyeler: getMembers(ss, auth) });
+    }
+
     if (action === 'create') {
       if (auth.role !== 'YK' && auth.role !== 'Lider') {
         return jsonResponse({ ok: false, error: 'Sadece YK ve ekip kaptanları iş atayabilir.' });
@@ -58,6 +70,7 @@ function doPost(e) {
       ]);
       sendPush(
         targetDept,
+        (b.atanan || '').trim(),
         '📌 Yeni iş: ' + (b.baslik || '').trim(),
         [
           (b.atanan ? '👤 ' + String(b.atanan).trim() : ''),
@@ -147,8 +160,53 @@ function getTasksFor(ss, auth) {
   return items;
 }
 
+/** "Deniz" → sadece Deniz; "Deniz, Ali" → ikisi; boş / "Herkes" → tüm departman. */
+function buildFilters(dept, atanan) {
+  const deptF = { field: 'tag', key: 'dept', relation: '=', value: dept };
+  const names = String(atanan || '').split(/[,;\/&+]| ve /i).map(normName).filter(n => n && n !== 'herkes');
+  if (!names.length) return [deptF];
+  const f = [];
+  names.forEach((n, i) => {
+    if (i > 0) f.push({ operator: 'OR' });
+    // Tek kelime ("Deniz") → ilk ada bakar; tam ad ("Deniz Yılmaz") → tam ada bakar
+    f.push(deptF, { field: 'tag', key: n.indexOf(' ') === -1 ? 'ilk' : 'ad', relation: '=', value: n });
+  });
+  return f;
+}
+
+function cleanName(s) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, 40); }
+function normName(s) {
+  return cleanName(s).replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
+}
+
+function membersSheet(ss) {
+  let sh = ss.getSheetByName(MEMBERS_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(MEMBERS_SHEET);
+    sh.appendRow(['Departman', 'Ad', 'Kayıt']);
+  }
+  return sh;
+}
+
+function registerMember(ss, dept, ad) {
+  const sh = membersSheet(ss);
+  const rows = sh.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim() === dept && normName(rows[i][1]) === normName(ad)) return;
+  }
+  sh.appendRow([dept, ad, Utilities.formatDate(new Date(), 'Europe/Istanbul', 'dd.MM.yyyy')]);
+}
+
+function getMembers(ss, auth) {
+  const sh = ss.getSheetByName(MEMBERS_SHEET);
+  if (!sh) return [];
+  return sh.getDataRange().getValues().slice(1)
+    .filter(r => r[0] && r[1] && (auth.role === 'YK' || String(r[0]).trim() === auth.dept))
+    .map(r => ({ dept: String(r[0]).trim(), ad: cleanName(r[1]) }));
+}
+
 /** Departman etiketi (tag: dept) eşleşen tüm abonelere push gönderir. Hata olursa iş atamayı bozmaz. */
-function sendPush(dept, title, message, taskId) {
+function sendPush(dept, atanan, title, message, taskId) {
   if (!ONESIGNAL_REST_KEY || ONESIGNAL_REST_KEY.indexOf('BURAYA_') === 0) return;
   try {
     const res = UrlFetchApp.fetch('https://api.onesignal.com/notifications', {
@@ -159,7 +217,7 @@ function sendPush(dept, title, message, taskId) {
       payload: JSON.stringify({
         app_id: ONESIGNAL_APP_ID,
         target_channel: 'push',
-        filters: [{ field: 'tag', key: 'dept', relation: '=', value: dept }],
+        filters: buildFilters(dept, atanan),
         headings: { en: title, tr: title },
         contents: { en: message, tr: message },
         url: SITE_URL + '?gorev=' + encodeURIComponent(taskId),
@@ -174,7 +232,7 @@ function sendPush(dept, title, message, taskId) {
 
 /** Editörden bir kez çalıştır: izin ister ve seçtiğin departmana test bildirimi yollar. */
 function testBildirim() {
-  sendPush('YK', '🔔 Test bildirimi', 'Randıman İş Takip bildirimleri çalışıyor!', 'TEST');
+  sendPush('YK', '', '🔔 Test bildirimi', 'Randıman İş Takip bildirimleri çalışıyor!', 'TEST');
 }
 
 function jsonResponse(obj) {
