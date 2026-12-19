@@ -126,8 +126,12 @@ function doPost(e) {
           if (typeof b.detay === 'string') sheet.getRange(row, 12).setValue(b.detay);
 
           // Sadece YK / kaptan: başlık, açıklama, atanan, son tarih, öncelik
+          // Üye, "Herkes"e (ya da kimseye) atanmış işi kendi üzerine alabilir
+          const claiming = !canManage && typeof b.atanan === 'string' && b.atanan.trim() &&
+            (normName(old.atanan) === 'herkes' || !old.atanan) &&
+            !['baslik', 'aciklama', 'sonTarih', 'oncelik'].some(k => typeof b[k] === 'string');
           const managed = ['baslik', 'aciklama', 'atanan', 'sonTarih', 'oncelik'].some(k => typeof b[k] === 'string');
-          if (managed && !canManage) {
+          if (managed && !canManage && !claiming) {
             return jsonResponse({ ok: false, error: 'Görev bilgilerini sadece YK ve kaptan düzenleyebilir.' });
           }
           if (typeof b.baslik === 'string' && b.baslik.trim()) sheet.getRange(row, 3).setValue(b.baslik.trim());
@@ -139,7 +143,7 @@ function doPost(e) {
 
           // Bildirimler: yeni atanan kişiye ve son tarih değişince
           const title = (typeof b.baslik === 'string' && b.baslik.trim()) || old.baslik;
-          if (typeof b.atanan === 'string' && normName(b.atanan) !== normName(old.atanan) && b.atanan.trim()) {
+          if (!claiming && typeof b.atanan === 'string' && normName(b.atanan) !== normName(old.atanan) && b.atanan.trim()) {
             sendPush(rowDept, b.atanan.trim(), '📌 Sana iş atandı: ' + title, 'Son tarih: ' + ((typeof b.sonTarih === 'string' ? b.sonTarih : old.sonTarih) || '—'), targetId);
           } else if (typeof b.sonTarih === 'string' && b.sonTarih.trim() !== old.sonTarih) {
             sendPush(rowDept, old.atanan, '📅 Son tarih değişti: ' + title, (old.sonTarih || '—') + ' → ' + (b.sonTarih.trim() || 'tarihsiz'), targetId);

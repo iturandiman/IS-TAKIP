@@ -203,6 +203,25 @@ details.assign[open] summary{border-bottom:1px solid var(--line)}
 .p-actions .msg{margin:0;flex:1}
 .btn.danger{color:var(--red);border-color:rgba(229,72,77,.45)}
 .btn.danger:hover{background:rgba(229,72,77,.12)}
+/* Kişi seçici */
+.picker{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px}
+.picker .lbl{font-size:12px;color:var(--muted);margin:2px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 11px;
+  font-size:13px;font-weight:600;cursor:pointer;color:var(--text);
+}
+.chip.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.chip.all{border-style:dashed}
+.chip.all.on{border-style:solid}
+.chip .x{margin-left:4px;opacity:.8}
+.pick-more{margin-top:8px;font-size:12px}
+.pick-more summary{cursor:pointer;color:var(--muted)}
+.pick-more .chips{margin-top:6px}
+.pick-add{display:flex;gap:6px;margin-top:8px}
+.pick-add input{padding:6px 9px;font-size:13px}
+.pick-empty{font-size:12.5px;color:var(--muted)}
+.claim{margin-top:6px}
 .dirty-dot{font-size:12px;color:var(--amber)}
 body.noscroll{overflow:hidden}
 
@@ -273,11 +292,8 @@ footer a{color:var(--muted)}
         </div>
         <input id="cBaslik" type="text" placeholder="Görev başlığı *" required>
         <textarea id="cAciklama" placeholder="Açıklama (opsiyonel)"></textarea>
-        <div class="two">
-          <input id="cAtanan" type="text" list="uyeList" placeholder="Atanan kişi * (listeden seç)" required autocomplete="off">
-          <input id="cAtayan" type="text" placeholder="Atayan (senin adın)">
-        </div>
-        <datalist id="uyeList"></datalist>
+        <div id="cPick" class="picker"></div>
+        <input id="cAtayan" type="text" placeholder="Atayan (senin adın)">
         <div class="two">
           <input id="cSonTarih" type="date" title="Son tarih">
           <select id="cOncelik">
@@ -404,6 +420,7 @@ footer a{color:var(--muted)}
     renderTasks();
     focusLinkedTask();
     tagPush(auth.dept);
+    fillMemberList();
     loadMembers();
     updatePushUI();
   }
@@ -576,7 +593,7 @@ footer a{color:var(--muted)}
         <select id="pDurum">${STATUSES.map(s => `<option ${x.durum === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
 
         <span class="k">Atanan</span>
-        ${m ? `<input id="pAtanan" list="uyeList" value="${esc(x.atanan)}" autocomplete="off">` : `<span class="ro">👤 ${esc(x.atanan || '—')}</span>`}
+        ${m ? `<div id="pPick" class="picker"></div>` : `<div><span class="ro">👤 ${esc(x.atanan || '—')}</span>${claimBtn(x)}</div>`}
 
         <span class="k">Son tarih</span>
         <div>
@@ -611,7 +628,7 @@ footer a{color:var(--muted)}
     const t = $('pBaslik'); const fit = () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; fit(); t.addEventListener('input', fit);
     $('page').querySelectorAll('input,select,textarea').forEach(el => el.addEventListener('input', () => $('pDirty').classList.remove('hidden')));
     if ($('pSonTarih')) $('pSonTarih').addEventListener('change', updateLeftPreview);
-    if (canManage()) fillMemberList();
+    if (m) renderPicker($('pPick'), x.dept, splitNames(x.atanan), () => $('pDirty').classList.remove('hidden'));
     history.replaceState(null, '', '?gorev=' + encodeURIComponent(id));
   };
 
@@ -653,7 +670,8 @@ footer a{color:var(--muted)}
     if (canManage()) {
       if (v('pBaslik').trim() !== x.baslik) patch.baslik = v('pBaslik').trim();
       if (v('pAciklama') !== x.aciklama) patch.aciklama = v('pAciklama');
-      if (v('pAtanan').trim() !== x.atanan) patch.atanan = v('pAtanan').trim();
+      const at = pickerValue($('pPick')).join(', ');
+      if (normName(at) !== normName(x.atanan)) patch.atanan = at;
       const st = dmy(v('pSonTarih'));
       if (st !== fmtDate(x.sonTarih)) patch.sonTarih = st;
       if (v('pOncelik') !== x.oncelik) patch.oncelik = v('pOncelik');
@@ -726,6 +744,8 @@ footer a{color:var(--muted)}
     e.preventDefault();
     const msg = $('createMsg'), btn = $('createBtn');
     msg.className = 'msg';
+    const atanan = pickerValue($('cPick')).join(', ');
+    if (!atanan) { msg.textContent = 'En az bir kişi seç (ya da Herkes).'; msg.classList.add('err'); return; }
     btn.disabled = true; btn.textContent = 'Atanıyor...';
     const raw = $('cSonTarih').value; // yyyy-mm-dd
     const sonTarih = raw ? raw.split('-').reverse().join('.') : '';
@@ -737,7 +757,7 @@ footer a{color:var(--muted)}
         targetDept: session.role === 'YK' ? $('cDept').value : session.dept,
         baslik: $('cBaslik').value,
         aciklama: $('cAciklama').value,
-        atanan: $('cAtanan').value,
+        atanan,
         atayan: $('cAtayan').value,
         sonTarih,
         oncelik: $('cOncelik').value
@@ -748,6 +768,7 @@ footer a{color:var(--muted)}
       const atayan = $('cAtayan').value;
       e.target.reset();
       $('cAtayan').value = atayan;
+      fillMemberList();
       msg.textContent = 'İş atandı, bildirim gönderildi.'; msg.classList.add('ok');
     } catch (err) {
       msg.textContent = err.message; msg.classList.add('err');
@@ -763,15 +784,87 @@ footer a{color:var(--muted)}
       if (data.ok) { members = data.uyeler || []; fillMemberList(); }
     } catch (_) {}
   }
-  function fillMemberList() {
-    const openT = openId && allTasks.find(t => t.id === openId);
-    const target = openT ? openT.dept : (session && session.role === 'YK' ? $('cDept').value : (session ? session.dept : ''));
-    const own = members.filter(m => m.dept === target);
-    const others = members.filter(m => m.dept !== target);
-    $('uyeList').innerHTML = `<option value="Herkes">Tüm ${esc(target)}</option>` +
-      own.map(m => `<option value="${esc(m.ad)}">${esc(m.dept)}</option>`).join('') +
-      others.map(m => `<option value="${esc(m.ad)}">${esc(m.dept)}</option>`).join('');
+  // ---------- Kişi seçici (çoklu) ----------
+  function splitNames(str) {
+    return String(str || '').split(/[,;\/&+]| ve /i).map(t => t.replace(/\s+/g, ' ').trim()).filter(Boolean);
   }
+  const isAll = (n) => normName(n) === 'herkes';
+
+  function renderPicker(el, dept, selected, onChange) {
+    el._sel = selected.slice();
+    el._dept = dept;
+    el._onChange = onChange;
+    const own = members.filter(m => m.dept === dept).map(m => m.ad);
+    const others = members.filter(m => m.dept !== dept);
+    // seçili ama listede olmayan isimler de görünsün
+    const known = new Set(members.map(m => normName(m.ad)));
+    const extra = el._sel.filter(n => !isAll(n) && !known.has(normName(n)));
+    const on = (n) => el._sel.some(s => normName(s) === normName(n));
+    const chip = (n, cls = '') => `<button type="button" class="chip ${cls} ${on(n) ? 'on' : ''}" data-n="${esc(n)}">${esc(n)}</button>`;
+    const byDept = {};
+    others.forEach(m => (byDept[m.dept] = byDept[m.dept] || []).push(m.ad));
+    el.innerHTML = `
+      <div class="lbl">Atanan kişi(ler) — birden fazla seçebilirsin</div>
+      <div class="chips">
+        ${chip('Herkes', 'all')}
+        ${own.map(n => chip(n)).join('')}
+        ${extra.map(n => chip(n)).join('')}
+      </div>
+      ${own.length ? '' : `<div class="pick-empty" style="margin-top:6px">${esc(dept)} departmanında kayıtlı üye yok. Üyeler siteye girip adını yazınca burada görünür.</div>`}
+      ${others.length ? `<details class="pick-more"><summary>+ Diğer departmanlardan kişi ekle</summary>
+        ${Object.keys(byDept).map(d => `<div class="lbl" style="margin-top:8px">${esc(d)}</div><div class="chips">${byDept[d].map(n => chip(n)).join('')}</div>`).join('')}
+      </details>` : ''}
+      <div class="pick-add"><input type="text" placeholder="Listede yoksa isim yaz + Enter"><button type="button" class="btn">Ekle</button></div>`;
+    el.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => togglePick(el, c.dataset.n)));
+    const inp = el.querySelector('.pick-add input');
+    const add = () => { const n = inp.value.replace(/\s+/g, ' ').trim(); if (n) { if (!on(n)) togglePick(el, n); } };
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+    el.querySelector('.pick-add .btn').addEventListener('click', add);
+  }
+
+  function togglePick(el, n) {
+    let sel = el._sel;
+    const has = sel.some(s => normName(s) === normName(n));
+    if (isAll(n)) sel = has ? [] : ['Herkes'];               // Herkes tek başına
+    else {
+      sel = sel.filter(s => !isAll(s));
+      sel = has ? sel.filter(s => normName(s) !== normName(n)) : sel.concat(n);
+    }
+    const moreOpen = !!el.querySelector('.pick-more[open]');
+    renderPicker(el, el._dept, sel, el._onChange);
+    if (moreOpen && el.querySelector('.pick-more')) el.querySelector('.pick-more').open = true;
+    if (el._onChange) el._onChange();
+  }
+  function pickerValue(el) { return el && el._sel ? el._sel.slice() : []; }
+
+  function fillMemberList() {
+    const target = session && session.role === 'YK' ? $('cDept').value : (session ? session.dept : '');
+    const keep = $('cPick')._dept === target ? pickerValue($('cPick')) : [];
+    renderPicker($('cPick'), target, keep);
+  }
+
+  // "Herkes"e atanan işi bir üye üstlenebilir
+  function claimBtn(x) {
+    if (!(isAll(x.atanan) || !x.atanan.trim())) return '';
+    return savedName()
+      ? `<div class="claim"><button class="btn primary" type="button" onclick="claimTask()">🙋 Ben alıyorum (${esc(savedName())})</button></div>`
+      : `<div class="claim pick-empty">Üstlenmek için önce üstteki kutuya adını yazıp Bildirimleri Aç'a bas.</div>`;
+  }
+  window.claimTask = async function() {
+    const x = allTasks.find(t => t.id === openId);
+    if (!x || !savedName()) return;
+    const msg = $('pMsg'); msg.className = 'msg';
+    try {
+      const data = await api({ action: 'update', dept: session.dept, password: session.password, id: x.id, atanan: savedName(), durum: x.durum === 'Yapılacak' ? 'Yapılıyor' : x.durum });
+      if (!data.ok) throw new Error(data.error || 'Üstlenilemedi');
+      allTasks = data.items || [];
+      renderTasks();
+      $('pDirty').classList.add('hidden');
+      openTask(x.id);
+      $('pMsg').textContent = 'Görev sana geçti.'; $('pMsg').classList.add('ok');
+    } catch (err) { msg.textContent = err.message; msg.classList.add('err'); }
+  };
+
   $('cDept').addEventListener('change', fillMemberList);
 
   // ---------- Push bildirim (OneSignal) ----------
