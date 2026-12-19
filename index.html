@@ -145,6 +145,7 @@ details.assign[open] summary{border-bottom:1px solid var(--line)}
 .desc{margin-top:2px;font-size:13px;color:var(--muted);white-space:pre-line;word-break:break-word}
 .meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px;font-size:12px;color:var(--muted)}
 .meta .late{color:var(--red);font-weight:700}
+.left-chip.late{color:var(--red)}
 .pri{font-weight:700}
 .pri.Acil{color:var(--red)}
 .pri.Yüksek{color:var(--amber)}
@@ -164,6 +165,45 @@ details.assign[open] summary{border-bottom:1px solid var(--line)}
 .saving{opacity:.5;pointer-events:none}
 
 .empty{padding:26px 14px;text-align:center;color:var(--muted)}
+/* Satır tıklanabilir */
+.row{cursor:pointer}
+.row:hover{background:var(--panel2)}
+.left-chip{font-weight:700}
+.left-chip.soon{color:var(--amber)}
+.left-chip.ok{color:var(--muted)}
+.note-line{margin-top:4px;font-size:12.5px;color:var(--muted);font-style:italic;word-break:break-word}
+
+/* Görev sayfası */
+.page-bg{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;justify-content:flex-end}
+.page{
+  width:min(680px,100%);height:100%;overflow-y:auto;background:var(--bg);border-left:1px solid var(--line);
+  padding:14px 18px 40px;padding-top:max(14px,env(safe-area-inset-top));
+}
+@media (max-width:680px){.page{border-left:0}}
+.page-top{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.page-top .id{margin-right:auto;font-size:12px}
+.p-title{
+  width:100%;font-size:24px;font-weight:750;line-height:1.25;border:0;background:transparent;padding:4px 0;margin-bottom:10px;
+  resize:none;overflow:hidden;
+}
+.p-title:focus{outline:none;border:0}
+.props{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;align-items:center;margin-bottom:18px;font-size:13.5px}
+.props .k{color:var(--muted)}
+.props input,.props select{padding:6px 9px}
+.props .ro{padding:6px 0}
+.ext{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ext .btn{padding:4px 9px;font-size:12px}
+.big-left{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:6px;font-weight:700;font-size:12.5px;background:var(--panel)}
+.big-left.late{background:rgba(229,72,77,.15);color:var(--red)}
+.big-left.soon{background:rgba(224,164,58,.15);color:var(--amber)}
+.big-left.ok{color:var(--green);background:rgba(63,185,111,.12)}
+.sec{margin:18px 0 6px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.p-detay{min-height:220px;font-size:14.5px;line-height:1.6;background:var(--panel)}
+.p-actions{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;padding:12px 0;background:var(--bg);margin-top:12px}
+.p-actions .msg{margin:0;flex:1}
+.dirty-dot{font-size:12px;color:var(--amber)}
+body.noscroll{overflow:hidden}
+
 footer{margin-top:22px;text-align:center;font-size:12px;color:var(--muted)}
 footer a{color:var(--muted)}
 </style>
@@ -269,6 +309,10 @@ footer a{color:var(--muted)}
     <div id="taskList" class="list"><div class="empty">Yükleniyor...</div></div>
   </section>
 
+  <div id="pageBg" class="page-bg hidden" onclick="if(event.target===this)closeTask()">
+    <article class="page" id="page"></article>
+  </div>
+
   <footer>İTÜ Randıman · <a href="https://iturandiman.github.io/LINK-YONLENDIRICI/" target="_blank" rel="noopener">Linkler</a></footer>
 </main>
 
@@ -323,6 +367,16 @@ footer a{color:var(--muted)}
   function today() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
   function isLate(x) { const d = parseDate(x.sonTarih); return x.durum !== 'Bitti' && d && d < today(); }
   function daysLeft(x) { const d = parseDate(x.sonTarih); return d ? Math.round((d - today()) / 864e5) : null; }
+  function leftText(x) {
+    if (!x.sonTarih) return null;
+    const dl = daysLeft(x), d = fmtDate(x.sonTarih).slice(0, 5);
+    if (dl === null) return { cls: 'ok', txt: '📅 ' + esc(x.sonTarih) };
+    if (x.durum === 'Bitti') return { cls: 'ok', txt: '📅 ' + d };
+    if (dl < 0) return { cls: 'late', txt: `⚠ ${-dl} gün gecikti · ${d}` };
+    if (dl === 0) return { cls: 'soon', txt: `⏳ Bugün son gün` };
+    if (dl === 1) return { cls: 'soon', txt: `⏳ Yarın · ${d}` };
+    return { cls: dl <= 3 ? 'soon' : 'ok', txt: `⏳ ${dl} gün kaldı · ${d}` };
+  }
   function isMine(x) {
     const me = normName(savedName());
     if (!me) return false;
@@ -433,31 +487,24 @@ footer a{color:var(--muted)}
     const showDept = session && session.role === 'YK';
     el.innerHTML = list.map(x => {
       const late = isLate(x);
-      const dl = daysLeft(x);
-      const dueTxt = x.sonTarih
-        ? (late ? `⚠ ${-dl} gün gecikti (${esc(fmtDate(x.sonTarih))})`
-          : x.durum !== 'Bitti' && dl === 0 ? `📅 Bugün`
-          : x.durum !== 'Bitti' && dl === 1 ? `📅 Yarın`
-          : `📅 ${esc(fmtDate(x.sonTarih))}`)
-        : '';
+      const lt = leftText(x);
       return `
-      <div id="t-${esc(x.id)}" class="row s-${esc(x.durum)} ${late ? 'late' : ''}">
+      <div id="t-${esc(x.id)}" class="row s-${esc(x.durum)} ${late ? 'late' : ''}" onclick="openTask('${esc(x.id)}')">
         <div class="bar"></div>
         <div>
           <div class="title">${esc(x.baslik)}</div>
           ${x.aciklama ? `<div class="desc">${esc(x.aciklama)}</div>` : ''}
           <div class="meta">
             <span>👤 ${esc(x.atanan || 'Atanmadı')}</span>
-            ${dueTxt ? `<span class="${late ? 'late' : ''}">${dueTxt}</span>` : ''}
+            ${lt ? `<span class="left-chip ${lt.cls}">${lt.txt}</span>` : ''}
+            ${x.detay ? `<span title="Detay var">📝</span>` : ''}
             ${x.oncelik && x.oncelik !== 'Orta' ? `<span class="pri ${esc(x.oncelik)}">${esc(x.oncelik)}</span>` : ''}
             ${showDept ? `<span class="dept">${esc(x.dept)}</span>` : ''}
           </div>
-          <input class="note-in" type="text" value="${esc(x.not)}" placeholder="+ not ekle (Enter ile kaydet)"
-            data-id="${esc(x.id)}" data-old="${esc(x.not)}"
-            onkeydown="if(event.key==='Enter'){this.blur()}" onblur="saveNote(this)">
+          ${x.not ? `<div class="note-line">💬 ${esc(x.not)}</div>` : ''}
         </div>
         <div class="side">
-          <select class="st v-${esc(x.durum)}" onchange="setStatus('${esc(x.id)}', this)">
+          <select class="st v-${esc(x.durum)}" onclick="event.stopPropagation()" onchange="setStatus('${esc(x.id)}', this)">
             ${STATUSES.map(s => `<option value="${s}" ${x.durum === s ? 'selected' : ''}>${s}</option>`).join('')}
           </select>
           <span class="id">${esc(x.id)}</span>
@@ -500,7 +547,144 @@ footer a{color:var(--muted)}
     el.classList.add('flash');
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => el.classList.remove('flash'), 4000);
+    openTask(id);
   }
+
+  // ---------- Görev sayfası (Notion gibi) ----------
+  let openId = null;
+  const ymd = (s) => { const d = parseDate(s); return d ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` : ''; };
+  const dmy = (v) => v ? v.split('-').reverse().join('.') : '';
+  const canManage = () => session && (session.role === 'YK' || session.role === 'Lider');
+
+  window.openTask = function(id) {
+    const x = allTasks.find(t => t.id === id);
+    if (!x) return;
+    openId = id;
+    const m = canManage();
+    const lt = leftText(x);
+    $('page').innerHTML = `
+      <div class="page-top">
+        <span class="id">${esc(x.id)} · ${esc(x.dept)}</span>
+        <span id="pDirty" class="dirty-dot hidden">● kaydedilmedi</span>
+        <button class="btn" type="button" onclick="closeTask()">✕ Kapat</button>
+      </div>
+      <textarea id="pBaslik" class="p-title" rows="1" ${m ? '' : 'readonly'}>${esc(x.baslik)}</textarea>
+      <div class="props">
+        <span class="k">Durum</span>
+        <select id="pDurum">${STATUSES.map(s => `<option ${x.durum === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
+
+        <span class="k">Atanan</span>
+        ${m ? `<input id="pAtanan" list="uyeList" value="${esc(x.atanan)}" autocomplete="off">` : `<span class="ro">👤 ${esc(x.atanan || '—')}</span>`}
+
+        <span class="k">Son tarih</span>
+        <div>
+          ${m ? `<input id="pSonTarih" type="date" value="${ymd(x.sonTarih)}">` : `<span class="ro">${esc(fmtDate(x.sonTarih) || '—')}</span>`}
+          ${lt ? `<div><span id="pLeft" class="big-left ${lt.cls}">${lt.txt}</span></div>` : '<div><span id="pLeft"></span></div>'}
+          ${m ? `<div class="ext">
+            <button class="btn" type="button" onclick="extendDue(1)">+1 gün</button>
+            <button class="btn" type="button" onclick="extendDue(3)">+3 gün</button>
+            <button class="btn" type="button" onclick="extendDue(7)">+1 hafta</button>
+            <button class="btn" type="button" onclick="extendDue(0)">Tarihi kaldır</button>
+          </div>` : ''}
+        </div>
+
+        <span class="k">Öncelik</span>
+        ${m ? `<select id="pOncelik">${['Acil','Yüksek','Orta','Düşük'].map(o => `<option ${x.oncelik === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`
+            : `<span class="ro pri ${esc(x.oncelik)}">${esc(x.oncelik)}</span>`}
+
+        <span class="k">Atayan</span><span class="ro">${esc(x.atayan || '—')}</span>
+        <span class="k">Güncelleme</span><span class="ro">${esc(fmtDate(x.guncelleme) || '—')}</span>
+      </div>
+
+      <div class="sec">Kısa açıklama</div>
+      ${m ? `<textarea id="pAciklama" rows="2">${esc(x.aciklama)}</textarea>` : `<div class="desc">${esc(x.aciklama || '—')}</div>`}
+
+      <div class="sec">Detaylar</div>
+      <textarea id="pDetay" class="p-detay" placeholder="Görevle ilgili her şeyi buraya yaz: adımlar, linkler, ölçüler, kararlar, kontrol listesi (- [ ] madde)...">${esc(x.detay)}</textarea>
+
+      <div class="sec">Durum notu</div>
+      <input id="pNot" value="${esc(x.not)}" placeholder="Kısa not (listede görünür): ör. parça bekleniyor">
+
+      <div class="p-actions">
+        <button id="pSave" class="btn primary" type="button" onclick="saveTask()">Kaydet</button>
+        <div id="pMsg" class="msg"></div>
+      </div>`;
+    $('pageBg').classList.remove('hidden');
+    document.body.classList.add('noscroll');
+    const t = $('pBaslik'); const fit = () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; fit(); t.addEventListener('input', fit);
+    $('page').querySelectorAll('input,select,textarea').forEach(el => el.addEventListener('input', () => $('pDirty').classList.remove('hidden')));
+    if ($('pSonTarih')) $('pSonTarih').addEventListener('change', updateLeftPreview);
+    if (canManage()) fillMemberList();
+    history.replaceState(null, '', '?gorev=' + encodeURIComponent(id));
+  };
+
+  function updateLeftPreview() {
+    const x = { sonTarih: dmy($('pSonTarih').value), durum: $('pDurum').value };
+    const lt = leftText(x), el = $('pLeft');
+    el.className = 'big-left ' + (lt ? lt.cls : ''); el.innerHTML = lt ? lt.txt : 'Tarih yok';
+  }
+
+  window.extendDue = function(days) {
+    const inp = $('pSonTarih');
+    if (!days) { inp.value = ''; }
+    else {
+      const base = parseDate(dmy(inp.value)) || today();
+      const from = base < today() ? today() : base; // gecikmişse bugünden uzat
+      from.setDate(from.getDate() + days);
+      inp.value = `${from.getFullYear()}-${String(from.getMonth()+1).padStart(2,'0')}-${String(from.getDate()).padStart(2,'0')}`;
+    }
+    updateLeftPreview();
+    $('pDirty').classList.remove('hidden');
+  };
+
+  window.closeTask = function() {
+    if (!$('pDirty').classList.contains('hidden') && !confirm('Kaydedilmemiş değişiklikler var. Yine de kapatılsın mı?')) return;
+    $('pageBg').classList.add('hidden');
+    document.body.classList.remove('noscroll');
+    openId = null;
+    history.replaceState(null, '', location.pathname);
+  };
+
+  window.saveTask = async function() {
+    const x = allTasks.find(t => t.id === openId);
+    if (!x) return;
+    const patch = {};
+    const v = (id) => $(id) ? $(id).value : undefined;
+    if (v('pDurum') !== x.durum) patch.durum = v('pDurum');
+    if (v('pNot') !== x.not) patch.not = v('pNot');
+    if (v('pDetay') !== x.detay) patch.detay = v('pDetay');
+    if (canManage()) {
+      if (v('pBaslik').trim() !== x.baslik) patch.baslik = v('pBaslik').trim();
+      if (v('pAciklama') !== x.aciklama) patch.aciklama = v('pAciklama');
+      if (v('pAtanan').trim() !== x.atanan) patch.atanan = v('pAtanan').trim();
+      const st = dmy(v('pSonTarih'));
+      if (st !== fmtDate(x.sonTarih)) patch.sonTarih = st;
+      if (v('pOncelik') !== x.oncelik) patch.oncelik = v('pOncelik');
+    }
+    const msg = $('pMsg'), btn = $('pSave');
+    msg.className = 'msg';
+    if (!Object.keys(patch).length) { msg.textContent = 'Değişiklik yok.'; msg.classList.add('ok'); return; }
+    btn.disabled = true; btn.textContent = 'Kaydediliyor...';
+    try {
+      const data = await api(Object.assign({ action: 'update', dept: session.dept, password: session.password, id: openId }, patch));
+      if (!data.ok) throw new Error(data.error || 'Kaydedilemedi');
+      allTasks = data.items || [];
+      renderTasks();
+      $('pDirty').classList.add('hidden');
+      msg.textContent = (patch.atanan || patch.sonTarih !== undefined) ? 'Kaydedildi, ilgili kişiye bildirim gitti.' : 'Kaydedildi.';
+      msg.classList.add('ok');
+    } catch (err) {
+      msg.textContent = err.message; msg.classList.add('err');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Kaydet';
+    }
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if (!openId) return;
+    if (e.key === 'Escape') closeTask();
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveTask(); }
+  });
 
   // ---------- Giriş ----------
   $('loginForm').addEventListener('submit', async (e) => {
@@ -565,7 +749,8 @@ footer a{color:var(--muted)}
     } catch (_) {}
   }
   function fillMemberList() {
-    const target = session && session.role === 'YK' ? $('cDept').value : (session ? session.dept : '');
+    const openT = openId && allTasks.find(t => t.id === openId);
+    const target = openT ? openT.dept : (session && session.role === 'YK' ? $('cDept').value : (session ? session.dept : ''));
     const own = members.filter(m => m.dept === target);
     const others = members.filter(m => m.dept !== target);
     $('uyeList').innerHTML = `<option value="Herkes">Tüm ${esc(target)}</option>` +

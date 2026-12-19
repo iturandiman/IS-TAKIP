@@ -66,7 +66,8 @@ function doPost(e) {
         (b.oncelik || 'Orta').trim(),
         'Yapılacak',
         '',
-        today
+        today,
+        (b.detay || '').trim()
       ]);
       sendPush(
         targetDept,
@@ -97,9 +98,34 @@ function doPost(e) {
             return jsonResponse({ ok: false, error: 'Bu departmanın işini güncelleme yetkin yok.' });
           }
           const today = Utilities.formatDate(new Date(), 'Europe/Istanbul', 'dd.MM.yyyy');
-          if (b.durum) sheet.getRange(i + 1, 9).setValue(String(b.durum).trim());
-          if (typeof b.not === 'string') sheet.getRange(i + 1, 10).setValue(b.not.trim());
-          sheet.getRange(i + 1, 11).setValue(today);
+          const row = i + 1;
+          const canManage = auth.role === 'YK' || auth.role === 'Lider';
+          const old = { baslik: String(data[i][2]).trim(), atanan: String(data[i][4]).trim(), sonTarih: cellText(data[i][6]) };
+
+          // Herkes: durum, not, detay
+          if (b.durum) sheet.getRange(row, 9).setValue(String(b.durum).trim());
+          if (typeof b.not === 'string') sheet.getRange(row, 10).setValue(b.not.trim());
+          if (typeof b.detay === 'string') sheet.getRange(row, 12).setValue(b.detay);
+
+          // Sadece YK / kaptan: başlık, açıklama, atanan, son tarih, öncelik
+          const managed = ['baslik', 'aciklama', 'atanan', 'sonTarih', 'oncelik'].some(k => typeof b[k] === 'string');
+          if (managed && !canManage) {
+            return jsonResponse({ ok: false, error: 'Görev bilgilerini sadece YK ve kaptan düzenleyebilir.' });
+          }
+          if (typeof b.baslik === 'string' && b.baslik.trim()) sheet.getRange(row, 3).setValue(b.baslik.trim());
+          if (typeof b.aciklama === 'string') sheet.getRange(row, 4).setValue(b.aciklama.trim());
+          if (typeof b.atanan === 'string') sheet.getRange(row, 5).setValue(b.atanan.trim());
+          if (typeof b.sonTarih === 'string') sheet.getRange(row, 7).setNumberFormat('@').setValue(b.sonTarih.trim());
+          if (typeof b.oncelik === 'string' && b.oncelik.trim()) sheet.getRange(row, 8).setValue(b.oncelik.trim());
+          sheet.getRange(row, 11).setValue(today);
+
+          // Bildirimler: yeni atanan kişiye ve son tarih değişince
+          const title = (typeof b.baslik === 'string' && b.baslik.trim()) || old.baslik;
+          if (typeof b.atanan === 'string' && normName(b.atanan) !== normName(old.atanan) && b.atanan.trim()) {
+            sendPush(rowDept, b.atanan.trim(), '📌 Sana iş atandı: ' + title, 'Son tarih: ' + ((typeof b.sonTarih === 'string' ? b.sonTarih : old.sonTarih) || '—'), targetId);
+          } else if (typeof b.sonTarih === 'string' && b.sonTarih.trim() !== old.sonTarih) {
+            sendPush(rowDept, old.atanan, '📅 Son tarih değişti: ' + title, (old.sonTarih || '—') + ' → ' + (b.sonTarih.trim() || 'tarihsiz'), targetId);
+          }
           return jsonResponse({
             ok: true,
             message: 'Güncellendi!',
@@ -150,11 +176,12 @@ function getTasksFor(ss, auth) {
       aciklama: String(r[3] || ''),
       atanan: String(r[4] || ''),
       atayan: String(r[5] || ''),
-      sonTarih: String(r[6] || ''),
+      sonTarih: cellText(r[6]),
       oncelik: String(r[7] || 'Orta'),
       durum: String(r[8] || 'Yapılacak'),
       not: String(r[9] || ''),
-      guncelleme: String(r[10] || '')
+      guncelleme: cellText(r[10]),
+      detay: String(r[11] || '')
     });
   }
   return items;
@@ -178,6 +205,12 @@ function buildFilters(dept, atanan) {
   const f = [];
   groups.forEach((g, i) => { if (i > 0) f.push({ operator: 'OR' }); g.forEach(x => f.push(x)); });
   return f;
+}
+
+/** Tablo hücresi tarih olarak dönerse gg.aa.yyyy yap */
+function cellText(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, 'Europe/Istanbul', 'dd.MM.yyyy');
+  return String(v || '').trim();
 }
 
 function cleanName(s) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, 40); }
