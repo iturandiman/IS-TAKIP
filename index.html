@@ -578,14 +578,8 @@ footer a{color:var(--muted)}
 
         <span class="k">Son tarih</span>
         <div>
-          ${m ? `<input id="pSonTarih" type="date" value="${ymd(x.sonTarih)}">` : `<span class="ro">${esc(fmtDate(x.sonTarih) || '—')}</span>`}
+          ${m ? `<input id="pSonTarih" type="date" value="${ymd(x.sonTarih)}" title="Yeni son tarihi seç">` : `<span class="ro">${esc(fmtDate(x.sonTarih) || '—')}</span>`}
           ${lt ? `<div><span id="pLeft" class="big-left ${lt.cls}">${lt.txt}</span></div>` : '<div><span id="pLeft"></span></div>'}
-          ${m ? `<div class="ext">
-            <button class="btn" type="button" onclick="extendDue(1)">+1 gün</button>
-            <button class="btn" type="button" onclick="extendDue(3)">+3 gün</button>
-            <button class="btn" type="button" onclick="extendDue(7)">+1 hafta</button>
-            <button class="btn" type="button" onclick="extendDue(0)">Tarihi kaldır</button>
-          </div>` : ''}
         </div>
 
         <span class="k">Öncelik</span>
