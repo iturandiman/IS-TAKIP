@@ -52,8 +52,7 @@ function doPost(e) {
       }
       const targetDept = auth.role === 'YK' ? (b.targetDept || 'YK').trim() : auth.dept;
       const sheet = ss.getSheetByName(TASKS_SHEET);
-      const lastRow = sheet.getLastRow();
-      const id = 'G-' + (100 + lastRow);
+      const id = nextId(sheet);
       const today = Utilities.formatDate(new Date(), 'Europe/Istanbul', 'dd.MM.yyyy');
       sheet.appendRow([
         id,
@@ -85,6 +84,25 @@ function doPost(e) {
         message: 'İş atandı!',
         items: getTasksFor(ss, auth)
       });
+    }
+
+    if (action === 'delete') {
+      if (auth.role !== 'YK' && auth.role !== 'Lider') {
+        return jsonResponse({ ok: false, error: 'Görevi sadece YK ve kaptan silebilir.' });
+      }
+      const sheet = ss.getSheetByName(TASKS_SHEET);
+      const data = sheet.getDataRange().getValues();
+      const targetId = String(b.id || '').trim();
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][0]).trim() === targetId) {
+          if (auth.role !== 'YK' && String(data[i][1]).trim() !== auth.dept) {
+            return jsonResponse({ ok: false, error: 'Başka departmanın görevini silemezsin.' });
+          }
+          sheet.deleteRow(i + 1);
+          return jsonResponse({ ok: true, message: 'Görev silindi.', items: getTasksFor(ss, auth) });
+        }
+      }
+      return jsonResponse({ ok: false, error: 'Görev bulunamadı.' });
     }
 
     if (action === 'update') {
@@ -205,6 +223,14 @@ function buildFilters(dept, atanan) {
   const f = [];
   groups.forEach((g, i) => { if (i > 0) f.push({ operator: 'OR' }); g.forEach(x => f.push(x)); });
   return f;
+}
+
+/** Silinen satırlar yüzünden ID tekrarlanmasın: en büyük G-numarasının bir fazlası */
+function nextId(sheet) {
+  const ids = sheet.getRange(1, 1, Math.max(sheet.getLastRow(), 1), 1).getValues();
+  let max = 100;
+  ids.forEach(r => { const m = String(r[0]).match(/^G-(\d+)$/); if (m) max = Math.max(max, +m[1]); });
+  return 'G-' + (max + 1);
 }
 
 /** Tablo hücresi tarih olarak dönerse gg.aa.yyyy yap */

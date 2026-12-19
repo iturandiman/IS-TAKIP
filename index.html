@@ -201,6 +201,8 @@ details.assign[open] summary{border-bottom:1px solid var(--line)}
 .p-detay{min-height:220px;font-size:14.5px;line-height:1.6;background:var(--panel)}
 .p-actions{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;padding:12px 0;background:var(--bg);margin-top:12px}
 .p-actions .msg{margin:0;flex:1}
+.btn.danger{color:var(--red);border-color:rgba(229,72,77,.45)}
+.btn.danger:hover{background:rgba(229,72,77,.12)}
 .dirty-dot{font-size:12px;color:var(--amber)}
 body.noscroll{overflow:hidden}
 
@@ -602,6 +604,7 @@ footer a{color:var(--muted)}
       <div class="p-actions">
         <button id="pSave" class="btn primary" type="button" onclick="saveTask()">Kaydet</button>
         <div id="pMsg" class="msg"></div>
+        ${m ? `<button class="btn danger" type="button" onclick="deleteTask()">🗑 Sil</button>` : ''}
       </div>`;
     $('pageBg').classList.remove('hidden');
     document.body.classList.add('noscroll');
@@ -671,6 +674,24 @@ footer a{color:var(--muted)}
       msg.textContent = err.message; msg.classList.add('err');
     } finally {
       btn.disabled = false; btn.textContent = 'Kaydet';
+    }
+  };
+
+  window.deleteTask = async function() {
+    const x = allTasks.find(t => t.id === openId);
+    if (!x) return;
+    if (!confirm(`"${x.baslik}" görevi kalıcı olarak silinsin mi? Bu geri alınamaz.`)) return;
+    const msg = $('pMsg');
+    msg.className = 'msg';
+    try {
+      const data = await api({ action: 'delete', dept: session.dept, password: session.password, id: x.id });
+      if (!data.ok) throw new Error(data.error || 'Silinemedi');
+      allTasks = data.items || [];
+      $('pDirty').classList.add('hidden');
+      closeTask();
+      renderTasks();
+    } catch (err) {
+      msg.textContent = err.message; msg.classList.add('err');
     }
   };
 
